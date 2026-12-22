@@ -1,6 +1,7 @@
 # <wtl> project: watchthelight-labs.github.io | file: .github/workflows/deploy.yml | author: watchthelight </wtl>
-# Build labs.watchthelight.org from the live repo list and deploy it to GitHub Pages: on every push, every
-# 6 hours (new repos, releases and stars show up by themselves), and by hand.
+# Build labs.watchthelight.org from the live repo list and deploy it to GitHub Pages: on every push, by hand, and on
+# a schedule (new repos, releases and stars show up by themselves). GitHub starts scheduled runs late or drops them:
+# written as every 6 hours, they came 7 to 29 hours apart in December 2026.
 name: deploy
 on:
   push:
