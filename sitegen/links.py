@@ -13,6 +13,7 @@ import re
 import urllib.parse
 
 ATTR = re.compile(r'(?<![\w-])(href|src)="([^"]*)"')   # not data-src and the like
+SRCSET = re.compile(r'(?<![\w-])srcset="([^"]*)"')   # a list of "address 2x" candidates, each with the rules of src
 TAG = re.compile(r"<[a-zA-Z][^>]*>")                  # attributes count inside tags only, not in code samples
 OWN_ID = re.compile(r'(?<![\w-])(id|name)="user-content-(?!(?:main|stars|issuecomment-\d+)")')   # the page's own ids stay its own
 SIGNED = re.compile(r"^https://private-user-images\.githubusercontent\.com/\d+/\d+-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.\w+")
@@ -109,8 +110,18 @@ class Linker:
             kind = "blob" if "." in posixpath.basename(target) else "tree"
             return f'href="https://github.com/{self.org}/{repo}/{kind}/{branch}/{urllib.parse.quote(target)}" data-ext="1"'
 
+        def srcset(m):
+            if "data:" in m.group(1):   # a data address holds commas; it needs no rewrite anyway
+                return m.group(0)
+            out = []
+            for cand in re.split(r"\s*,\s*", m.group(1).strip()):
+                url, _, desc = cand.partition(" ")
+                if url:
+                    out.append(one(ATTR.match(f'src="{url}"'))[5:-1] + (" " + desc.strip() if desc.strip() else ""))
+            return f'srcset="{", ".join(out)}"'
+
         # GitHub prefixes ids with "user-content-"; strip it so #anchors work on the site
-        html = TAG.sub(lambda t: OWN_ID.sub(r'\1="', ATTR.sub(one, t.group(0))), html)
+        html = TAG.sub(lambda t: OWN_ID.sub(r'\1="', SRCSET.sub(srcset, ATTR.sub(one, t.group(0)))), html)
         # leaving the site: new tab, no opener, and a small arrow (merged into whatever the tag already has)
         return re.sub(r"<a\b[^>]*>", ext_tag, html)
 

@@ -64,6 +64,22 @@ class Rewrite(unittest.TestCase):
             out = self.l.rewrite(f'<a href="{gh}{url}">x</a>', "r")
             self.assertIn(f'href="{want}"', out, url)
 
+    def test_srcset_follows_the_rules_of_src(self):
+        """a dark and a light logo in <picture> live in srcset; a relative one would 404 on the site"""
+        raw = "https://raw.githubusercontent.com/o/r/main/"
+        out = self.l.rewrite('<picture><source media="(prefers-color-scheme: dark)" srcset="img/dark.png"><img src="img/l.png"></picture>', "r")
+        self.assertIn(f'srcset="{raw}img/dark.png"', out)
+        out = self.l.rewrite('<source srcset="a.png 1x, https://example.org/b.png 2x,c%20d.png">', "r")
+        self.assertIn(f'srcset="{raw}a.png 1x, https://example.org/b.png 2x, {raw}c%20d.png"', out)
+        u = "15576cc9-e388-4084-a3f8-0123456789ab"
+        out = self.l.rewrite(f'<source srcset="https://private-user-images.githubusercontent.com/1/2-{u}.png?jwt=a.b.c">', "r")
+        self.assertIn(f'srcset="https://github.com/user-attachments/assets/{u}"', out)
+
+    def test_srcset_in_text_and_data_addresses_stay(self):
+        for s in ('<p>srcset="a.png"</p>', '<img data-srcset="a.png">', '<source srcset="data:image/png;base64,AAAA 1x">',
+                  '<source srcset="https://example.org/a.png">'):
+            self.assertEqual(self.l.rewrite(s, "r"), s)
+
     def test_md_page_quotes(self):
         self.assertEqual(md_page("r", "docs/a b.md"), "/r/docs/a%20b/")
 
