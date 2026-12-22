@@ -1,10 +1,13 @@
 # <wtl> project: watchthelight-labs.github.io | file: tests/test_workflows.py | author: watchthelight </wtl>
+import os
 import unittest
 from pathlib import Path
 
 try:
     import yaml
 except ImportError:   # the workflow checks need PyYAML
+    if os.environ.get("CI"):
+        raise
     yaml = None
 
 WF = Path(__file__).resolve().parents[1] / ".github" / "workflows"
@@ -39,6 +42,16 @@ class Deploy(unittest.TestCase):
         build = [s for s in steps if "build.py" in str(s.get("run", ""))]
         self.assertEqual(len(build), 1)
         self.assertEqual(build[0].get("env", {}).get("WTL_PRIVATE_NAMES"), "${{ secrets.WTL_PRIVATE_NAMES }}")
+
+    def test_foreign_code_is_pinned(self):
+        """a tag can be moved to other code later; a commit can't, and neither can a wheel with its hash"""
+        for f in WF.glob("*.yml"):
+            for job in load(f.name)["jobs"].values():
+                for step in job["steps"]:
+                    if "uses" in step:
+                        self.assertRegex(step["uses"], r"^[\w./-]+@[0-9a-f]{40}$", f.name)
+                    if "pip install" in str(step.get("run", "")):
+                        self.assertIn("--require-hashes", step["run"])
 
     def test_the_names_reach_no_other_step(self):
         text = (WF / "deploy.yml").read_text(encoding="utf-8")
