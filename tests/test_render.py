@@ -130,6 +130,10 @@ class ThroughThePages(unittest.TestCase):
                "assets": [asset]}
         out = Pages(SITE, "b").releases_page(repo(releases=[rel]), self.linker)
         self.assertIn("961 B · 1 download<", out)
+        rel["body_html"] = "<h1>Big</h1><h2>Sub</h2>"
+        out = Pages(SITE, "b").releases_page(repo(releases=[rel]), self.linker)
+        self.assertEqual(out.count("<h1"), 1)
+        self.assertIn("<h2>Big</h2><h3>Sub</h3>", out)
         self.assertNotIn("1 downloads", out)
 
     def test_issue_page_has_one_h1_when_the_body_starts_with_one(self):

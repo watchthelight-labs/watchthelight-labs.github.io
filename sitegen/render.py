@@ -211,7 +211,7 @@ class Pages:
             out.append(f"""<section class="release" id="{esc(x['tag'])}">
   <h2>{esc(x['name'])}{pre}</h2>
   <div class="dim">{esc(x['tag'])} · {when(x['published'])}</div>
-  <div class="prose-inner">{linker.rewrite(x['body_html'], r['name']) or '<p class="dim">No notes.</p>'}</div>
+  <div class="prose-inner">{demote(linker.rewrite(x['body_html'], r['name'])) or '<p class="dim">No notes.</p>'}</div>
   {f'<h3>Downloads</h3><ul class="assets">{assets}</ul>' if assets else ''}
 </section>""")
         body = self.repo_layout(r, "#releases", self.crumbs(r, ["Releases"]), "<h1>Releases</h1>" + "".join(out))
