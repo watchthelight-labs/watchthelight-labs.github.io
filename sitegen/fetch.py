@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache"
 HTML = "application/vnd.github.html+json"
 JSON = "application/vnd.github+json"
-# folders whose markdown is data, not pages (the research repo's 1,000 log files)
-# a GITHUB_TOKEN in Actions may make 1,000 requests an hour; a full build is about 650 and grows with the repos
+# a GITHUB_TOKEN in Actions may make 1,000 requests an hour; a full build is about 440 and grows with the repos
 CALL_WARN = 800
+# folders whose markdown is data, not pages (the research repo's 1,000 log files)
 SKIP_MD = re.compile(r"^(logs/|node_modules/|vendor/|third_party/|\.github/)", re.I)
 
 
