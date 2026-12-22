@@ -11,6 +11,7 @@
 import posixpath
 import re
 import urllib.parse
+from html import unescape
 
 ATTR = re.compile(r'(?<![\w-])(href|src)="([^"]*)"')   # not data-src and the like
 SRCSET = re.compile(r'(?<![\w-])srcset="([^"]*)"')   # a list of "address 2x" candidates, each with the rules of src
@@ -68,7 +69,9 @@ class Linker:
             return f"/{s}/issues/"
         m = re.match(r"^/releases(?:/tag/(.+))?$", rest)
         if m and info.get("releases"):
-            return f"/{s}/releases/" + (f"#{urllib.parse.unquote(m.group(1))}" if m.group(1) else "")
+            # the tag is text from somebody's link: decoded and quoted again, so that no quote or bracket in it is live
+            tag = urllib.parse.unquote(unescape(m.group(1) or ""))
+            return f"/{s}/releases/" + (f"#{urllib.parse.quote(tag, safe='')}" if tag else "")
         return None
 
     def rewrite(self, html: str, repo: str, doc_path: str = "README.md") -> str:
@@ -93,7 +96,7 @@ class Linker:
                 if g:
                     site = self._ours(g.group(1), g.group(2), g.group(4))
                     if site:
-                        return f'{attr}="{site}"'
+                        return f'{attr}="{site.replace(chr(34), "&quot;")}"'
                 return f'{attr}="{url}"' + (' data-ext="1"' if attr == "href" else "")
             if url.startswith("/"):   # root-relative github.com path, e.g. /watchthelight-labs/x/issues/3
                 return one(re.match(ATTR, f'{attr}="https://github.com{url}"'))
