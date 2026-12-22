@@ -10,6 +10,7 @@
 """
 import re
 import sys
+import urllib.parse
 from collections import defaultdict
 from pathlib import Path
 
@@ -22,7 +23,7 @@ IDS = re.compile(r'\b(?:id|name)="([^"]+)"')
 def target(url):
     path, _, anchor = url.partition("#")
     path = path.split("?")[0]
-    f = DIST / path.lstrip("/")
+    f = DIST / urllib.parse.unquote(path).lstrip("/")
     if path.endswith("/") or not path:
         f = f / "index.html"
     return f, anchor

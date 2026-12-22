@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import shutil
 import sys
+import urllib.parse
 from pathlib import Path
 
 from sitegen.fetch import collect
@@ -30,7 +31,7 @@ SRC, DIST = ROOT / "src", ROOT / "dist"
 
 def write(path: str, text: str, seen: dict, origin: str):
     """path is a site URL ("/x/y/" or "/404.html")."""
-    rel = path.strip("/")
+    rel = urllib.parse.unquote(path.strip("/"))   # the URL may be percent-encoded; the folder name is not
     f = DIST / (rel if rel.endswith((".html", ".xml", ".txt")) else (rel + "/index.html" if rel else "index.html"))
     if f in seen:
         sys.exit(f"two pages want {path}: {seen[f]} and {origin}")
