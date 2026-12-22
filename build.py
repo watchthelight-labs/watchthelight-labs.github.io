@@ -13,12 +13,14 @@ import argparse
 import html
 import datetime as dt
 import json
+import os
 import shutil
 import sys
 import urllib.parse
 from pathlib import Path
 
 from sitegen.fetch import collect
+from sitegen.guard import leaks, names_from_env
 from sitegen.links import Linker, md_page
 from sitegen.render import Pages
 from sitegen.warn import WARNINGS, warn
@@ -119,6 +121,9 @@ def main():
     (DIST / "repos.json").write_text(json.dumps(
         [{k: r[k] for k in ("name", "url", "description", "language", "license", "stars", "pushed", "topics", "release")}
          for r in repos if not r["hidden"]], indent=1) + "\n", encoding="utf-8")
+    found = leaks(DIST, names_from_env(os.environ))
+    for path, n in found:
+        warn(f"{path}: {n} mention(s) of a name that must stay private")
     print(f"built dist/: {len(seen)} pages from {len(repos)} repos, {calls} API calls, {len(WARNINGS)} warnings", file=sys.stderr)
 
 
