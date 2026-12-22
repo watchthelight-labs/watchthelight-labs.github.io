@@ -67,6 +67,26 @@ class Write(unittest.TestCase):
             self.assertFalse(build.clashes(url), url)
 
 
+class Names(unittest.TestCase):
+    SITE = {"groups": [{"title": "G", "repos": ["a", "b"]}], "featured": {"next": "A {release:a} and {release:c} work."},
+            "renamed": {"old": "a", "older": "d"}, "merged": ["old", "stray"]}
+
+    def test_every_name_that_is_not_live_is_named(self):
+        got = build.unknown_names(self.SITE, {"a"})
+        self.assertEqual(got, ['site.json groups "G": b is not a public repo', "site.json featured next: c is not a public repo",
+                               'site.json renamed "older": the new name d is not a public repo', "site.json merged: stray has no entry in renamed"])
+
+    def test_a_site_json_that_matches_is_quiet(self):
+        self.assertEqual(build.unknown_names(self.SITE, {"a", "b", "c", "d"}) , ["site.json merged: stray has no entry in renamed"])
+        ok = dict(self.SITE, merged=["old"])
+        self.assertEqual(build.unknown_names(ok, {"a", "b", "c", "d"}), [])
+
+    def test_every_merged_name_of_the_real_site_json_is_renamed(self):
+        import json
+        site = json.loads((build.ROOT / "site.json").read_text(encoding="utf-8"))
+        self.assertEqual([n for n in site["merged"] if n not in site["renamed"]], [])
+
+
 class Stubs(unittest.TestCase):
     SITE = {"url": "https://x.test", "renamed": {"old": "new", "gone": "new"}, "merged": ["gone"]}
     URLS = ["/", "/new/", "/new/releases/", "/new/issues/", "/new/issues/3/", "/new/docs/a/", "/other/"]

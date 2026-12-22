@@ -140,7 +140,12 @@ class WholeBuild(unittest.TestCase):
         self.assertEqual(len([w for w in self.warnings if "og.png.md" in w]), 1)
         self.assertNotIn("/Norm/og.png/", self.page("Norm"))
         self.assertEqual((self.dist / "Norm" / "og.png").read_bytes()[:4], b"\x89PNG")
-        self.assertEqual(len(self.warnings), 3)
+        self.assertEqual(len([w for w in self.warnings if not w.startswith("site.json")]), 3)
+
+    def test_a_name_in_site_json_that_is_not_live_is_named_and_the_build_goes_on(self):
+        named = [w for w in self.warnings if w.startswith("site.json")]
+        self.assertIn('site.json groups "Graphics": WTLNvidiaGfx is not a public repo', named)
+        self.assertTrue((self.dist / "index.html").exists())
 
     def test_the_link_checker_accepts_it(self):
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "check_links.py"), str(self.dist)], capture_output=True, text=True)

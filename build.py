@@ -14,6 +14,7 @@ import html
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sys
 import urllib.parse
@@ -77,6 +78,22 @@ def stubs(site: dict, urls: list):
             yield f"/{old}/" + rest, site["url"] + u
 
 
+def unknown_names(site: dict, live: set) -> list:
+    """Warnings for a name in site.json that is not in the live repo list. The build goes on: a repo that was made
+    private has to disappear from the site, not stop it. A "merged" name is an old repo, so it only has to be renamed."""
+    out = []
+    for g in site.get("groups", []):
+        out += [f'site.json groups "{g["title"]}": {n} is not a public repo' for n in g["repos"] if n not in live]
+    for n in re.findall(r"\{release:([\w.-]+)\}", site.get("featured", {}).get("next", "")):
+        if n not in live:
+            out.append(f"site.json featured next: {n} is not a public repo")
+    for old, new in site.get("renamed", {}).items():
+        if new not in live:
+            out.append(f'site.json renamed "{old}": the new name {new} is not a public repo')
+    out += [f"site.json merged: {n} has no entry in renamed" for n in site.get("merged", []) if n not in site.get("renamed", {})]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cache", action="store_true", help="reuse API answers saved in .cache/")
@@ -93,6 +110,8 @@ def main():
             del r["docs"][p]
             if p in r["stubbed"]:
                 r["stubbed"].remove(p)
+    for w in unknown_names(site, {r["name"] for r in repos}):
+        warn(w)
     linker = Linker(site["org"], {r["name"]: {"slug": r["slug"], "branch": r["branch"], "docs": set(r["docs"]),
                                               "issues": {i["number"] for i in r["issues"]},
                                               "releases": bool(r["releases"])} for r in repos})
