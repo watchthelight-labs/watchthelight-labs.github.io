@@ -9,6 +9,14 @@ sys.path.insert(0, str(ROOT))
 import build  # noqa: E402
 
 
+class Redirect(unittest.TestCase):
+    def test_stub_says_where_it_goes_and_has_a_language(self):
+        out = build.redirect_page("https://x.test/a/")
+        self.assertIn("<title>Moved to https://x.test/a/</title>", out)
+        self.assertIn('<html lang="en">', out)
+        self.assertIn('http-equiv="refresh"', out)
+
+
 class Write(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

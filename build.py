@@ -44,9 +44,9 @@ def write(path: str, text: str, seen: dict, origin: str):
 
 def redirect_page(target: str) -> str:
     t = html.escape(target, quote=True)
-    return (f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{t}">'
+    return (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Moved to {t}</title><link rel="canonical" href="{t}">'
             f'<meta http-equiv="refresh" content="0; url={t}"><meta name="robots" content="noindex">'
-            f'<script>location.replace("{t}" + location.hash)</script><p>Moved to <a href="{t}">{t}</a>.</p>\n')
+            f'<script>location.replace("{t}" + location.hash)</script><p>Moved to <a href="{t}">{t}</a>.</p></html>\n')
 
 
 def stubs(site: dict, urls: list):
