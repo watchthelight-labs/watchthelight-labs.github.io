@@ -10,10 +10,10 @@ def names_from_env(env) -> list:
 
 
 def leaks(root: Path, names: list) -> list:
-    """[(path relative to root, number of hits)] for every html file that holds one of the names, case ignored."""
+    """[(path relative to root, number of hits)] for every text file that holds one of the names, case ignored."""
     low = [n.lower() for n in names]
     out = []
-    for f in sorted(Path(root).rglob("*.html")):
+    for f in sorted(f for f in Path(root).rglob("*") if f.suffix in (".html", ".json", ".xml", ".txt")):
         text = f.read_text(encoding="utf-8", errors="replace").lower()
         n = sum(text.count(x) for x in low)
         if n:

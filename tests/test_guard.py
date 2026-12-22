@@ -14,8 +14,9 @@ class Leaks(unittest.TestCase):
             (root / "a" / "index.html").write_text("<p>see Secret-Repo and secret-repo</p>", encoding="utf-8")
             (root / "index.html").write_text("<p>clean</p>", encoding="utf-8")
             (root / "x.png").write_bytes(b"Secret-Repo")
-            found = leaks(root, ["secret-repo"])
-        self.assertEqual(found, [("a/index.html", 2)])
+            (root / "repos.json").write_text('[{"description": "goes with Secret-Repo"}]', encoding="utf-8")
+            found = leaks(root, ["SECRET-repo"])
+        self.assertEqual(found, [("a/index.html", 2), ("repos.json", 1)])
 
     def test_nothing_configured_nothing_found(self):
         with tempfile.TemporaryDirectory() as d:
