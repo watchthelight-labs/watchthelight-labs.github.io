@@ -10,8 +10,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -19,10 +17,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # the build installs a package and renders fetched text: it may read, but it can't publish
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - name: pillow (link-preview images)
         run: python3 -m pip install --quiet pillow
+      - name: tests
+        run: python3 -m unittest discover -s tests -t .
       - name: build
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -38,6 +42,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
