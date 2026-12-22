@@ -32,16 +32,17 @@ ROOT = Path(__file__).resolve().parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 
 
-def write(path: str, text: str, seen: dict, origin: str):
-    """path is a site URL ("/x/y/" or "/404.html")."""
+def write(path: str, text: str, seen: dict, origin: str) -> bool:
+    """path is a site URL ("/x/y/" or "/404.html"). False when another page already has that address."""
     rel = urllib.parse.unquote(path.strip("/"))   # the URL may be percent-encoded; the folder name is not
     f = DIST / (rel if rel.endswith((".html", ".xml", ".txt")) else (rel + "/index.html" if rel else "index.html"))
     if f in seen:
         warn(f"two pages want {path}: {seen[f]} and {origin}; keeping the first")
-        return
+        return False
     seen[f] = origin
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(text, encoding="utf-8", newline="\n")
+    return True
 
 
 def redirect_page(target: str) -> str:
@@ -96,8 +97,8 @@ def main():
         urls.append(f"/{s}/")
         for path, html_ in r["docs"].items():
             url = md_page(s, path)
-            write(url, pages.doc_page(r, path, html_ if path in r["stubbed"] else linker.rewrite(html_, n, path)), seen, f"{n} {path}")
-            urls.append(url)
+            if write(url, pages.doc_page(r, path, html_ if path in r["stubbed"] else linker.rewrite(html_, n, path)), seen, f"{n} {path}"):
+                urls.append(url)
         if r["releases"]:
             write(f"/{s}/releases/", pages.releases_page(r, linker), seen, f"{n} releases")
             urls.append(f"/{s}/releases/")
