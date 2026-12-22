@@ -31,6 +31,16 @@ class Write(unittest.TestCase):
         for p in ("r/x/index.html", "404.html", "index.html"):
             self.assertTrue((build.DIST / p).exists(), p)
 
+    def test_two_pages_on_one_url_keep_the_first_and_warn(self):
+        from sitegen.warn import WARNINGS
+        WARNINGS.clear()
+        build.write("/r/docs/x/", "first", self.seen, "r docs/x.md")
+        build.write("/r/docs/x/", "second", self.seen, "r docs/x/README.md")   # must not abort the build
+        self.assertEqual((build.DIST / "r" / "docs" / "x" / "index.html").read_text(), "first")
+        self.assertEqual(len(WARNINGS), 1)
+        self.assertIn("docs/x/README.md", WARNINGS[0])
+        WARNINGS.clear()
+
 
 if __name__ == "__main__":
     unittest.main()

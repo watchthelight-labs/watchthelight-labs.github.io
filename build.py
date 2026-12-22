@@ -21,6 +21,7 @@ from pathlib import Path
 from sitegen.fetch import collect
 from sitegen.links import Linker, md_page
 from sitegen.render import Pages
+from sitegen.warn import WARNINGS, warn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 import og_image  # noqa: E402
@@ -34,7 +35,8 @@ def write(path: str, text: str, seen: dict, origin: str):
     rel = urllib.parse.unquote(path.strip("/"))   # the URL may be percent-encoded; the folder name is not
     f = DIST / (rel if rel.endswith((".html", ".xml", ".txt")) else (rel + "/index.html" if rel else "index.html"))
     if f in seen:
-        sys.exit(f"two pages want {path}: {seen[f]} and {origin}")
+        warn(f"two pages want {path}: {seen[f]} and {origin}; keeping the first")
+        return
     seen[f] = origin
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(text, encoding="utf-8", newline="\n")
@@ -106,7 +108,7 @@ def main():
     (DIST / "repos.json").write_text(json.dumps(
         [{k: r[k] for k in ("name", "url", "description", "language", "license", "stars", "pushed", "topics", "release")}
          for r in repos if not r["hidden"]], indent=1) + "\n", encoding="utf-8")
-    print(f"built dist/: {len(seen)} pages from {len(repos)} repos, {calls} API calls", file=sys.stderr)
+    print(f"built dist/: {len(seen)} pages from {len(repos)} repos, {calls} API calls, {len(WARNINGS)} warnings", file=sys.stderr)
 
 
 if __name__ == "__main__":
