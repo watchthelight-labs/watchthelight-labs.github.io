@@ -182,7 +182,9 @@ class Pages:
         url = md_page(r["slug"], path)
         parts = path[:-3].split("/")
         body = self.repo_layout(r, path, self.crumbs(r, [esc(p) for p in parts]), html_)
-        return self.shell(url, f"{parts[-1]} · {r['name']}", f"{r['name']}: {path}", body,
+        if "<h1" not in html_:   # a LICENSE or a SKILL file with only front matter: the page still needs its heading
+            body = body.replace('<article class="prose">', f'<article class="prose"><h1>{esc("/".join(parts[-2:]))}</h1>', 1)
+        return self.shell(url, f"{'/'.join(parts[-2:])} · {r['name']}", f"{r['name']}: {path}", body,
                           og=f"/{r['slug']}/og.png", nav=self.nav_for(r))
 
     def releases_page(self, r, linker):

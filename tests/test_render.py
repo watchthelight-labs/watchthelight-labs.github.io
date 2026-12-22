@@ -85,6 +85,24 @@ class Docs(unittest.TestCase):
         self.assertIn("side-docs\" open", out)
 
 
+class DocTitles(unittest.TestCase):
+    def title(self, path):
+        out = Pages(SITE, "b").doc_page(repo(name="W"), path, "<p>x</p>")
+        return out.split("<title>")[1].split("</title>")[0]
+
+    def test_same_file_name_in_two_folders_differs(self):
+        self.assertNotEqual(self.title("a/README.md"), self.title("b/README.md"))
+        self.assertNotEqual(self.title("skills/x/SKILL.md"), self.title("skills/y/SKILL.md"))
+
+    def test_top_level_file_keeps_its_name(self):
+        self.assertEqual(self.title("CHANGELOG.md"), "CHANGELOG · W")
+
+    def test_page_without_heading_gets_one(self):
+        out = Pages(SITE, "b").doc_page(repo(), "a/LICENSE.md", "<p>x</p>")
+        self.assertIn("<h1>a/LICENSE</h1>", out)
+        out = Pages(SITE, "b").doc_page(repo(), "a/B.md", "<h1>Mine</h1><p>x</p>")
+        self.assertEqual(out.count("<h1"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
