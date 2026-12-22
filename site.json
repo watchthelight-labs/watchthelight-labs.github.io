@@ -114,6 +114,12 @@
   "WTLMtkBluetooth"
  ],
  "macos": "26.7.2",
+ "merged": [
+  "mt7925-hackintosh-wifi-native",
+  "mt7925-hackintosh-bluetooth",
+  "WTLWifiMenu",
+  "WTLMtkBluetooth"
+ ],
  "renamed": {
   "mt7925-hackintosh-wifi": "WTLWireless",
   "mt7925-hackintosh-wifi-native": "WTLWireless",

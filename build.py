@@ -49,6 +49,18 @@ def redirect_page(target: str) -> str:
             f'<script>location.replace("{t}" + location.hash)</script><p>Moved to <a href="{t}">{t}</a>.</p>\n')
 
 
+def stubs(site: dict, urls: list):
+    """(old path, target URL) for the pages of every renamed repo. A repo listed in "merged" went into another repo
+    with its own issue numbers and file names, so only its root and its releases page mean the same thing there."""
+    merged = set(site.get("merged", []))
+    for old, new in site.get("renamed", {}).items():
+        for u in [u for u in urls if u.startswith(f"/{new}/")]:
+            rest = u[len(new) + 2:]
+            if old in merged and rest not in ("", "releases/"):
+                continue
+            yield f"/{old}/" + rest, site["url"] + u
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cache", action="store_true", help="reuse API answers saved in .cache/")
@@ -95,9 +107,8 @@ def main():
                 urls.append(f"/{s}/issues/{i['number']}/")
 
     # old repo names keep working: every page of a renamed repo gets a stub at its old path
-    for old, new in site.get("renamed", {}).items():
-        for u in [u for u in urls if u.startswith(f"/{new}/")]:
-            write(f"/{old}/" + u[len(new) + 2:], redirect_page(site["url"] + u), seen, f"{old} -> {new}")
+    for path, target in stubs(site, urls):
+        write(path, redirect_page(target), seen, f"{path} -> {target}")
 
     base = site["url"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
