@@ -41,7 +41,7 @@ def release(tag, **kw):
 
 
 README = (f'<h1>Norm</h1><a id="user-content-use" class="anchor" href="#use"></a><h2>Use</h2><p><a href="docs/a.md#part">doc</a> <a href="src/main.c">code</a> '
-          f'<a href="{GH}/Norm/issues/1">issue</a> <a href="{GH}/Norm/pull/2">change</a> <a href="{GH}/Norm/issues/99">gone</a> '
+          f'<a href="{GH}/Norm/issues/1">issue</a> <a href="{GH}/Norm/pull/2">change</a> <a href="{GH}/Norm/issues/99">gone</a> <a href="{GH}/Norm/blob/main/none.md">no page</a> '
           f'<a href="../../elsewhere">up</a> <a href="{GH}/Norm/releases/tag/v1">v1</a> <a href="https://example.org/">other</a> <img src="pic.png"></p>')
 FILES = {"docs/a.md": '<h2><a id="user-content-part" class="anchor" href="#part"></a>Part</h2>', "docs/README.md": "<p>folder text</p>", "docs.md": "<p>same address</p>", "Upper.MD": "<p>x</p>"}
 ANSWERS = {
@@ -116,7 +116,7 @@ class WholeBuild(unittest.TestCase):
         for want in ('href="/Norm/docs/a/#part"', 'href="/Norm/issues/1/"', 'href="/Norm/releases/#v1"', 'id="use"',
                      f'src="https://raw.githubusercontent.com/{ORG}/Norm/main/pic.png"'):
             self.assertIn(want, text)
-        for out in (f"{GH}/Norm/blob/main/src/main.c", f"{GH}/Norm/pull/2", f"{GH}/Norm/issues/99", f"{GH}/Norm", "https://example.org/"):
+        for out in (f"{GH}/Norm/blob/main/src/main.c", f"{GH}/Norm/pull/2", f"{GH}/Norm/issues/99", f"{GH}/Norm/blob/main/none.md", f"{GH}/Norm", "https://example.org/"):
             self.assertRegex(text, rf'<a href="{out}" class="ext" target="_blank" rel="noopener[^"]*">')
 
     def test_drafts_pulls_and_logs_are_left_out(self):
