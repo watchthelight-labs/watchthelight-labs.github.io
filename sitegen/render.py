@@ -5,7 +5,7 @@ import html
 import re
 from pathlib import Path
 
-from .links import md_page
+from .links import demote, md_page
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 LANG = {"C": "#8a8e96", "C++": "#c45454", "Python": "#b8a44a", "Rust": "#c8885a", "Shell": "#6a9a6e",
@@ -240,7 +240,7 @@ class Pages:
             idattr = f' id="{url.rpartition("#")[2]}"' if "#issuecomment-" in url else ""
             return (f'<div class="post{" first" if first else ""}"{idattr}><div class="post-head"><b>{esc(user)}</b>'
                     f' <span class="dim">{when(created)}</span></div>'
-                    f'<div class="prose-inner">{linker.rewrite(body_html, n) or "<p class=dim>(no text)</p>"}</div></div>')
+                    f'<div class="prose-inner">{demote(linker.rewrite(body_html, n)) or "<p class=dim>(no text)</p>"}</div></div>')
         labels = "".join(f'<span class="label">{esc(l)}</span>' for l in i["labels"])
         thread = post(i["user"], i["created"], i["body_html"], True) + "".join(post(c["user"], c["created"], c["body_html"], url=c["url"]) for c in i["comments"])
         content = (f'<h1>{esc(i["title"])} <span class="dim">#{i["number"]}</span></h1>'

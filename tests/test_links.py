@@ -1,7 +1,7 @@
 # <wtl> project: watchthelight-labs.github.io | file: tests/test_links.py | author: watchthelight </wtl>
 import unittest
 
-from sitegen.links import Linker, md_page
+from sitegen.links import Linker, demote, md_page
 
 REPOS = {"r": {"slug": "r", "branch": "main", "docs": {"docs/X.md", "docs/a b.md"}, "issues": {3}}}
 
@@ -40,6 +40,24 @@ class Rewrite(unittest.TestCase):
 
     def test_md_page_quotes(self):
         self.assertEqual(md_page("r", "docs/a b.md"), "/r/docs/a%20b/")
+
+
+class Demote(unittest.TestCase):
+    """the page has its own h1; a heading level 1 in an issue or comment goes down one level"""
+    def test_h1_in_a_body_becomes_h2_and_the_rest_follows(self):
+        out = demote('<div class="markdown-heading"><h1 dir="auto">A</h1></div><h2>B</h2><h3>C</h3>')
+        self.assertEqual(out, '<div class="markdown-heading"><h2 dir="auto">A</h2></div><h3>B</h3><h4>C</h4>')
+
+    def test_body_that_starts_below_h1_is_untouched(self):
+        sample = "<h3>Machine</h3><p>x</p><h4>y</h4>"
+        self.assertEqual(demote(sample), sample)
+
+    def test_code_and_text_that_look_like_headings_are_untouched(self):
+        sample = "<h1>x</h1><pre>&lt;h1&gt;</pre><p>h1</p><hr>"
+        self.assertEqual(demote(sample), "<h2>x</h2><pre>&lt;h1&gt;</pre><p>h1</p><hr>")
+
+    def test_level_stops_at_six(self):
+        self.assertEqual(demote("<h1>a</h1><h6>b</h6>"), "<h2>a</h2><h6>b</h6>")
 
 
 if __name__ == "__main__":

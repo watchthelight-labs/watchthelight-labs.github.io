@@ -17,6 +17,16 @@ TAG = re.compile(r"<[a-zA-Z][^>]*>")                  # attributes count inside 
 SIGNED = re.compile(r"^https://private-user-images\.githubusercontent\.com/\d+/\d+-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.\w+")
 
 
+HEADING = re.compile(r"<(/?)h([1-6])\b")
+
+
+def demote(html: str) -> str:
+    """The page has its own h1. A body (issue, comment) that uses level 1 goes down one level, the rest with it."""
+    if not re.search(r"<h1\b", html):
+        return html
+    return HEADING.sub(lambda m: f"<{m.group(1)}h{min(int(m.group(2)) + 1, 6)}", html)
+
+
 def md_page(repo: str, path: str) -> str:
     """Site URL of a markdown file: docs/X.md -> /repo/docs/X/, dir/README.md -> /repo/dir/, README.md -> /repo/"""
     p = path[:-3] if path.lower().endswith(".md") else path
