@@ -144,8 +144,10 @@ def collect(org: str, skip, cache=False):
         name, branch = r["name"], r["default_branch"]
         if r["private"] or r["archived"] or name in skip:
             continue
-        rel_list = gh.pages(f"/repos/{org}/{name}/releases", HTML, 3)
-        issues = [i for i in gh.pages(f"/repos/{org}/{name}/issues?state=all", HTML, 5) if "pull_request" not in i]
+        # drafts are in the list when the token belongs to somebody who can write to the repo (a local build)
+        rel_list = [x for x in gh.pages(f"/repos/{org}/{name}/releases", HTML, 3) if not x.get("draft")]
+        # with issues switched off the list answers 410
+        issues = [i for i in gh.pages(f"/repos/{org}/{name}/issues?state=all", HTML, 5) if "pull_request" not in i] if r.get("has_issues", True) else []
         for i in issues:
             i["comment_list"] = gh.pages(f"/repos/{org}/{name}/issues/{i['number']}/comments", HTML, 3) if i["comments"] else []
         tree = gh.get(f"/repos/{org}/{name}/git/trees/{branch}?recursive=1")
