@@ -42,11 +42,12 @@ class Pages:
         self.tpl = (SRC / "page.html").read_text(encoding="utf-8")
 
     def shell(self, path, title, desc, body, og="/og.png", nav=""):
-        out = self.tpl
+        vals = {"TITLE": esc(title), "DESC": esc(desc), "SITE": self.site["url"], "PATH": path, "OG": og, "BODY": body,
+                "BUILT": self.built}
         for key in ("HOME", "RESEARCH", "AGENTS", "ABOUT"):
-            out = out.replace(f"{{{{NAV_{key}}}}}", ' aria-current="page"' if nav == key else "")
-        return (out.replace("{{TITLE}}", esc(title)).replace("{{DESC}}", esc(desc)).replace("{{SITE}}", self.site["url"])
-                .replace("{{PATH}}", path).replace("{{OG}}", og).replace("{{BODY}}", body).replace("{{BUILT}}", self.built))
+            vals[f"NAV_{key}"] = ' aria-current="page"' if nav == key else ""
+        # one pass over the template, so text that looks like a placeholder is never filled in a second time
+        return re.sub(r"\{\{(\w+)\}\}", lambda m: vals.get(m.group(1), m.group(0)), self.tpl)
 
     # ---------- home ----------
     def tile(self, r):
