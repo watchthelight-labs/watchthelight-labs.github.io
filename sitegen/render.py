@@ -38,8 +38,9 @@ def size(n):
     """Readable file size: bytes under 1 KB, then KB, then MB."""
     if n < 1024:
         return f"{n} B"
-    if n < 1024 * 1024:
-        return f"{n / 1024:.1f} KB"
+    kb = f"{n / 1024:.1f}"
+    if float(kb) < 1024:      # 1048575 B would round to "1024.0"
+        return f"{kb} KB"
     return f"{n / 1024 / 1024:.1f} MB"
 
 

@@ -108,6 +108,11 @@ class Sizes(unittest.TestCase):
     def test_size(self):
         self.assertEqual([size(n) for n in (961, 2048, 3928517)], ["961 B", "2.0 KB", "3.7 MB"])
 
+    def test_just_under_a_megabyte_is_not_1024_kb(self):
+        for n in (1048526, 1048575):
+            self.assertEqual(size(n), "1.0 MB", n)
+        self.assertEqual(size(1048000), "1023.4 KB")
+
     def test_count(self):
         self.assertEqual(downloads(1), "1 download")
         self.assertEqual(downloads(9592), "9592 downloads")
