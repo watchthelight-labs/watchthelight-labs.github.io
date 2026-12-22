@@ -34,6 +34,19 @@ def ago(iso):
     return f"{days} d ago" if days >= 1 else "today"
 
 
+def size(n):
+    """Readable file size: bytes under 1 KB, then KB, then MB."""
+    if n < 1024:
+        return f"{n} B"
+    if n < 1024 * 1024:
+        return f"{n / 1024:.1f} KB"
+    return f"{n / 1024 / 1024:.1f} MB"
+
+
+def downloads(n):
+    return f"{n} download" + ("" if n == 1 else "s")
+
+
 class Pages:
     def __init__(self, site: dict, built: str):
         self.site, self.built = site, built
@@ -191,7 +204,7 @@ class Pages:
         out = []
         for x in r["releases"]:
             assets = "".join(f'<li><a class="ext" href="{a["url"]}" target="_blank" rel="noopener">{esc(a["name"])}</a>'
-                             f' <span class="dim">{a["size"] // 1024} KB · {a["downloads"]} downloads</span></li>'
+                             f' <span class="dim">{size(a["size"])} · {downloads(a["downloads"])}</span></li>'
                              for a in x["assets"])
             pre = ' <span class="tag-pre">pre-release</span>' if x["prerelease"] else ""
             out.append(f"""<section class="release" id="{esc(x['tag'])}">

@@ -4,7 +4,7 @@ import unittest
 
 import datetime as dt
 
-from sitegen.render import Pages, ago
+from sitegen.render import Pages, ago, downloads, size
 
 SITE = {"url": "https://example.test", "org": "o"}
 
@@ -102,6 +102,16 @@ class DocTitles(unittest.TestCase):
         self.assertIn("<h1>a/LICENSE</h1>", out)
         out = Pages(SITE, "b").doc_page(repo(), "a/B.md", "<h1>Mine</h1><p>x</p>")
         self.assertEqual(out.count("<h1"), 1)
+
+
+class Sizes(unittest.TestCase):
+    def test_size(self):
+        self.assertEqual([size(n) for n in (961, 2048, 3928517)], ["961 B", "2.0 KB", "3.7 MB"])
+
+    def test_count(self):
+        self.assertEqual(downloads(1), "1 download")
+        self.assertEqual(downloads(9592), "9592 downloads")
+        self.assertEqual(downloads(0), "0 downloads")
 
 
 if __name__ == "__main__":
