@@ -75,6 +75,11 @@ class ProseLinks(unittest.TestCase):
         """the link colour is barely lighter than the text, so colour alone does not tell them apart"""
         self.assertTrue(any("underline" in b and "none" not in b for b in self.rules(".prose p a")))
 
+    def test_clone_line_wraps_instead_of_hiding_the_name(self):
+        body = " ".join(self.rules(".clone code"))
+        self.assertNotIn("nowrap", body)
+        self.assertIn("overflow-wrap", body)
+
 
 if __name__ == "__main__":
     unittest.main()

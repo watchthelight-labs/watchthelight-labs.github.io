@@ -161,9 +161,7 @@ a.ext:has(img)::after { content: none; }
 .side-meta dt { color: var(--mute); }
 .side-meta dd { color: var(--text); overflow-wrap: anywhere; }
 .clone { display: flex; border: 1px solid var(--faint); background: var(--bg); }
-.clone code { flex: 1; min-width: 0; padding: 6px 8px; overflow-x: auto; white-space: nowrap; font-size: 11px; color: var(--dim);
-  scrollbar-width: none; }
-.clone code::-webkit-scrollbar { display: none; }
+.clone code { flex: 1; min-width: 0; padding: 6px 8px; overflow-wrap: anywhere; font-size: 11px; color: var(--dim); }
 .clone button { border: 0; border-left: 1px solid var(--faint); background: var(--panel-2); color: var(--sage-hi);
   font: 11px var(--mono); padding: 0 10px; cursor: pointer; }
 .clone button:hover { background: var(--sage-wash); }
