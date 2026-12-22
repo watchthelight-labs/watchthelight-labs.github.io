@@ -63,6 +63,13 @@ class Collect(unittest.TestCase):
         self.assertEqual(len(WARNINGS), 1)
         self.assertIn("docs/big.md", WARNINGS[0])
 
+    def test_a_rate_limit_on_a_file_fails_the_build(self):
+        for err in (http_error(403, x_ratelimit_remaining=0, x_ratelimit_reset=9999999999),
+                    http_error(429, retry_after=5000)):
+            fake = Fake(blobs("README.md", "docs/a.md"), contents={"docs/a.md": err})
+            with self.assertRaises(urllib.error.HTTPError, msg=str(err.code)):
+                run(fake)
+
     def test_a_clean_run_is_quiet(self):
         repos, _ = run(Fake(blobs("README.md", "docs/ok.md"), contents={"docs/ok.md": "fine"}))
         self.assertEqual(WARNINGS, [])

@@ -28,11 +28,41 @@ CALL_WARN = 800
 SKIP_MD = re.compile(r"^(logs/|node_modules/|vendor/|third_party/|\.github/)", re.I)
 
 
+MAX_WAIT = 600     # seconds one rate limit may hold the build
+TOTAL_WAIT = 900   # seconds all waits of a build may add up to; the job allows 20 minutes
+
+
+def is_rate_limit(e):
+    """True when GitHub refused a request because the hourly limit is used up (a 403 or 429 with no calls left, or a
+    Retry-After). A plain 403, e.g. a file over 1 MB, is not a rate limit."""
+    h = e.headers or {}
+    return e.code in (403, 429) and bool(h.get("Retry-After") or h.get("x-ratelimit-remaining") == "0")
+
+
+def rate_wait(e):
+    """Seconds to wait for a rate limit (see is_rate_limit), else None, also when the wait is longer than MAX_WAIT."""
+    if not is_rate_limit(e):
+        return None
+    h = e.headers or {}
+    try:
+        if h.get("Retry-After"):
+            wait = int(h["Retry-After"])
+        elif h.get("x-ratelimit-remaining") == "0":
+            wait = int(h.get("x-ratelimit-reset", 0)) - int(time.time())
+        else:
+            return None
+    except ValueError:
+        return None
+    wait = max(wait, 1) + 1
+    return wait if wait <= MAX_WAIT else None
+
+
 class GitHub:
     def __init__(self, cache=False):
         self.token = os.environ.get("GITHUB_TOKEN") or self._gh_token()
         self.cache = cache
         self.calls = 0
+        self.waited = 0   # seconds spent waiting for rate limits
 
     @staticmethod
     def _gh_token():
@@ -59,6 +89,12 @@ class GitHub:
             except urllib.error.HTTPError as e:
                 if e.code in (404, 409):
                     return None
+                wait = rate_wait(e)
+                if wait is not None and attempt < 3 and self.waited + wait <= TOTAL_WAIT:
+                    warn(f"GitHub rate limit: waiting {wait} s")
+                    self.waited += wait
+                    time.sleep(wait)
+                    continue
                 if e.code < 500 or attempt == 3:
                     raise
             except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException):
@@ -120,6 +156,8 @@ def collect(org: str, skip, cache=False):
             try:
                 docs[p] = article(gh.get(f"/repos/{org}/{name}/contents/{urllib.parse.quote(p)}?ref={branch}", HTML, raw=True) or "")
             except urllib.error.HTTPError as e:   # e.g. 403 for a file over 1 MB: this page only links to GitHub
+                if is_rate_limit(e):   # a used-up limit hits every later file too: fail the build, do not publish a stub site
+                    raise
                 warn(f"{name}/{p}: GitHub answered {e.code}; the page links to GitHub instead")
                 docs[p] = (f'<p>This file can\'t be shown here. <a class="ext" target="_blank" rel="noopener" '
                            f'href="https://github.com/{org}/{name}/blob/{branch}/{urllib.parse.quote(p)}">Read it on GitHub</a>.</p>')

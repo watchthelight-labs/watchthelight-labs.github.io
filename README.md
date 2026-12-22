@@ -7,7 +7,7 @@ Every public repo of the org gets its own pages: the README, every other markdow
 
 ## How it's built
 
-- `sitegen/fetch.py` gets each README, markdown file, release note and issue from the GitHub API already rendered to HTML, so tables, callouts and code look the way GitHub shows them. A full build is about 270 API calls.
+- `sitegen/fetch.py` gets each README, markdown file, release note and issue from the GitHub API already rendered to HTML, so tables, callouts and code look the way GitHub shows them. A full build is about 440 API calls (the token allows 1,000 an hour); a rate limit is waited out (at most 15 minutes in all, then the build fails), and one file GitHub can't render shows a link instead of failing the build.
 - `sitegen/links.py` rewrites `github.com/watchthelight-labs/...` links and relative `.md` links to the matching site page, points relative images at `raw.githubusercontent.com`, and marks everything else as leaving the site.
 - `src/page.html` is the one shell (header, nav, starfield) and `sitegen/render.py` has a template for each page type.
 - `tools/og_image.py` draws the 1200x630 preview images, one for the site and one per repo, with the name over the starfield. Space Mono is in `tools/fonts/` under the SIL Open Font License.
