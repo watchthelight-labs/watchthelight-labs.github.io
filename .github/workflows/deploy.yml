@@ -51,3 +51,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # GitHub switches scheduled workflows off after 60 days without repository activity. The rebuild adds no commits,
+  # so on a quiet repo this adds an empty one when the newest is older than 30 days (the job's own token, no secret).
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/keepalive.py

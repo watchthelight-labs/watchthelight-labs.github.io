@@ -34,5 +34,18 @@ class Deploy(unittest.TestCase):
         self.assertEqual(top, {"contents": "read"})
 
 
+@unittest.skipUnless(yaml, "PyYAML not installed")
+class Schedules(unittest.TestCase):
+    def test_a_repo_with_a_schedule_keeps_itself_active(self):
+        scheduled = [f.name for f in WF.glob("*.yml") if "schedule" in load(f.name)["on"]]
+        self.assertTrue(scheduled)
+        for name in scheduled:
+            jobs = load(name)["jobs"]
+            keep = [j for j in jobs.values() if any("tools/keepalive.py" in str(s.get("run", "")) for s in j["steps"])]
+            self.assertTrue(keep, f"{name}: no job runs tools/keepalive.py")
+            self.assertEqual(keep[0].get("permissions", {}).get("contents"), "write")
+            self.assertIn("schedule", str(keep[0].get("if", "")))
+
+
 if __name__ == "__main__":
     unittest.main()

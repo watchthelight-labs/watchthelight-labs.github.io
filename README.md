@@ -12,7 +12,7 @@ Every public repo of the org gets its own pages: the README, every other markdow
 - `src/page.html` is the one shell (header, nav, starfield) and `sitegen/render.py` has a template for each page type.
 - `tools/og_image.py` draws the 1200x630 preview images, one for the site and one per repo, with the name over the starfield. Space Mono is in `tools/fonts/` under the SIL Open Font License.
 - `tools/check_links.py` fails the build on a link to a page that doesn't exist, or on any home-page link that leaves the site. `tools/lint_text.py` checks the site's own text for em dashes and stock AI phrases.
-- `.github/workflows/deploy.yml` deploys to GitHub Pages on every push and every 6 hours, so new repos, releases and issues show up without a commit. A repo that `site.json` doesn't place yet lands under "More".
+- `.github/workflows/deploy.yml` deploys to GitHub Pages on every push and every 6 hours, so new repos, releases and issues show up without a commit. A repo that `site.json` doesn't place yet lands under "More". GitHub switches scheduled workflows off after 60 days without repository activity, so the same file has a job that adds an empty commit (`tools/keepalive.py`) when the newest one is older than 30 days. If the schedule was switched off anyway, turn it on again with `gh workflow enable deploy`.
 
 The look is the old uprooted.sh style: near-black, square tiles, sage green, monospace, and a square-pixel starfield (`src/starfield.js`) whose three depth layers follow the cursor and the scroll. It stays still when the system asks for reduced motion.
 
@@ -20,6 +20,7 @@ The look is the old uprooted.sh style: near-black, square tiles, sage green, mon
 
 ```sh
 pip install pillow
+python -m unittest discover -s tests -t .
 python build.py --cache        # --cache keeps API answers in .cache/ for quick rebuilds
 python tools/check_links.py
 python -m http.server -d dist
