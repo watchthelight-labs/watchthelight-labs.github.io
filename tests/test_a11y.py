@@ -67,5 +67,14 @@ class Landmarks(unittest.TestCase):
         self.assertIn('aria-live="polite"', self.p.repo_page(self.REPO, "x"))
 
 
+class ProseLinks(unittest.TestCase):
+    def rules(self, needle):
+        return [body for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", CSS) if needle in sel]
+
+    def test_links_in_running_text_are_underlined(self):
+        """the link colour is barely lighter than the text, so colour alone does not tell them apart"""
+        self.assertTrue(any("underline" in b and "none" not in b for b in self.rules(".prose p a")))
+
+
 if __name__ == "__main__":
     unittest.main()

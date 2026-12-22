@@ -26,6 +26,8 @@ body { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
 #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 a { color: var(--sage-hi); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.prose p a, .prose li a, .prose td a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sage-deep); }
+.prose .issue-list a, .prose .assets a, .prose a:has(img), .prose .anchor { text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 1px solid var(--sage-hi); outline-offset: 3px; }
 main:focus { outline: none; }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 10; padding: 8px 12px; background: var(--panel); color: var(--sage-hi);
