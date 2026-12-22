@@ -109,7 +109,6 @@
  "hidden": [
   ".github",
   "watchthelight-labs.github.io",
-  "project-legion",
   "WTLWifiMenu",
   "WTLMtkBluetooth"
  ],

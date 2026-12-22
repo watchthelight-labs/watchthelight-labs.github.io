@@ -70,6 +70,19 @@ class Collect(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError, msg=str(err.code)):
                 run(fake)
 
+    def test_a_private_repo_is_never_built(self):
+        secret = dict(REPO, name="hidden-one", private=True)
+        repos, _ = run(Fake(blobs("README.md"), repos=(REPO, secret)))
+        self.assertEqual([r["name"] for r in repos], ["a"])
+
+    def test_only_public_repos_are_asked_for(self):
+        asked = []
+        fake = Fake(blobs("README.md"))
+        orig = fake.get
+        fake.get = lambda gh, path, *a, **k: (asked.append(path), orig(gh, path, *a, **k))[1]
+        run(fake)
+        self.assertTrue([p for p in asked if "/orgs/o/repos" in p and "type=public" in p], asked)
+
     def test_a_clean_run_is_quiet(self):
         repos, _ = run(Fake(blobs("README.md", "docs/ok.md"), contents={"docs/ok.md": "fine"}))
         self.assertEqual(WARNINGS, [])
