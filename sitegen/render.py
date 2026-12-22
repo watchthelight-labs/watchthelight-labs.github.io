@@ -169,7 +169,7 @@ class Pages:
   <p class="side-desc">{esc(r['description'])}</p>
   <nav class="side-nav" aria-label="{esc(n)}">{''.join(sub)}</nav>
   <dl class="side-meta">{meta}</dl>
-  <div class="clone"><code>{esc(clone)}</code><button type="button" aria-live="polite" data-copy="{esc(clone)}">copy</button></div>
+  <div class="clone"><code>{esc(clone)}</code><button type="button" hidden aria-live="polite" data-copy="{esc(clone)}">copy</button></div>
   {docs_html}
   <a class="ext gh" href="{esc(r['url'])}" target="_blank" rel="noopener">View on GitHub</a>
 </aside>"""

@@ -1,6 +1,7 @@
 // <wtl> project: watchthelight-labs.github.io | file: src/copy.js | author: watchthelight </wtl>
-// "Copy" buttons next to the clone line.
+// "Copy" buttons next to the clone line. They are hidden in the page and shown here, so without scripts there is no dead button.
 document.querySelectorAll("[data-copy]").forEach((b) => {
+  b.hidden = false;
   b.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(b.getAttribute("data-copy"));

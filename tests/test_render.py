@@ -169,6 +169,17 @@ class ThroughThePages(unittest.TestCase):
         self.assertIn("<h3>Sub</h3>", out)
 
 
+class CopyButton(unittest.TestCase):
+    def test_the_button_is_hidden_until_the_script_shows_it(self):
+        out = Pages(SITE, "b").side(repo(), "README.md")
+        self.assertRegex(out, r"<button [^>]*\bhidden\b[^>]*data-copy=")
+        js = (Path(__file__).resolve().parents[1] / "src" / "copy.js").read_text(encoding="utf-8")
+        self.assertIn("b.hidden = false", js)
+
+    def test_no_other_button_is_hidden(self):
+        self.assertEqual(len(re.findall(r"<button\b", Pages(SITE, "b").side(repo(), "README.md"))), 1)
+
+
 class Addresses(unittest.TestCase):
     """an address from GitHub goes into an attribute as text, like everything else"""
     BAD = 'https://x.test/"onmouseover="1'
