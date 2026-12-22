@@ -32,6 +32,25 @@ class Target(unittest.TestCase):
         r = run({"index.html": '<a href="/r/c/">x</a>', "r/c/index.html": "<h1>p</h1>"})
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_an_anchor_with_an_escape_is_found(self):
+        r = run({"index.html": '<a href="/r/#1.0%2B1">x</a><a href="/r/#a&amp;b">y</a>', "r/index.html": '<h1 id="1.0+1">p</h1><i id="a&amp;b"></i>'})
+        self.assertNotIn("missing anchor", r.stdout)
+
+
+class LeavingTheSite(unittest.TestCase):
+    """a link to our own GitHub pages has to carry the class "ext"; "ext" inside its address is not that"""
+    def page(self, tag):
+        return run({"index.html": "<p>home</p>", "r/index.html": tag})
+
+    def test_an_address_with_ext_in_it_is_not_marked(self):
+        r = self.page('<a href="https://github.com/watchthelight-labs/r/blob/main/context.py">x</a>')
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("unmarked github link", r.stdout)
+
+    def test_the_class_marks_it(self):
+        r = self.page('<a class="gh ext" href="https://github.com/watchthelight-labs/r/blob/main/a.py">x</a>')
+        self.assertEqual(r.returncode, 0, r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
