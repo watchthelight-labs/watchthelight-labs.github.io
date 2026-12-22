@@ -70,6 +70,11 @@ class Environment(unittest.TestCase):
         for env in ({"GITHUB_ACTIONS": "true"}, {"GITHUB_ACTIONS": "true", "WTL_PRIVATE_NAMES": " , "}):
             self.assertIn("OFF", env_warning(env))
 
+    def test_a_pull_request_is_quiet(self):
+        """its job has no secret by design, so the empty list is expected there"""
+        self.assertIsNone(env_warning({"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "pull_request"}))
+        self.assertIn("OFF", env_warning({"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "schedule"}))
+
     def test_a_list_or_a_local_run_is_quiet(self):
         self.assertIsNone(env_warning({"GITHUB_ACTIONS": "true", "WTL_PRIVATE_NAMES": "a"}))
         self.assertIsNone(env_warning({}))

@@ -21,7 +21,7 @@ import urllib.parse
 from pathlib import Path
 
 from sitegen.fetch import collect
-from sitegen.guard import env_warning, leaks, names_from_env
+from sitegen.guard import env_warning, fold, hide, leaks, names_from_env
 from sitegen.links import Linker, md_page
 from sitegen.render import Pages
 from sitegen.warn import WARNINGS, warn
@@ -110,8 +110,9 @@ def main():
             del r["docs"][p]
             if p in r["stubbed"]:
                 r["stubbed"].remove(p)
+    private = [fold(n) for n in names_from_env(os.environ)]
     for w in unknown_names(site, {r["name"] for r in repos}):
-        warn(w)
+        warn(hide(w, [n for n in private if n]))   # an entry may be a name that was made private: the log is public
     linker = Linker(site["org"], {r["name"]: {"slug": r["slug"], "branch": r["branch"], "docs": set(r["docs"]),
                                               "issues": {i["number"] for i in r["issues"]},
                                               "releases": bool(r["releases"])} for r in repos})

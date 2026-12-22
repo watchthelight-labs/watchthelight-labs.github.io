@@ -22,8 +22,9 @@ def names_from_env(env) -> list:
 
 
 def env_warning(env):
-    """One warning when the check is off in CI, where it was meant to be on (the secret is missing, empty or renamed)."""
-    if env.get("GITHUB_ACTIONS") == "true" and not names_from_env(env):
+    """One warning when the check is off in CI, where it was meant to be on (the secret is missing, empty or renamed). Not in a
+    pull request: its job has no secret by design."""
+    if env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_EVENT_NAME") != "pull_request" and not names_from_env(env):
         return "WTL_PRIVATE_NAMES is empty: the check for private names is OFF in this run"
     return None
 

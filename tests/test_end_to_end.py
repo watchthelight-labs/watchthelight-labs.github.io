@@ -85,7 +85,7 @@ class WholeBuild(unittest.TestCase):
         cls.out = io.StringIO()
         with mock.patch.object(fetch.GitHub, "get", get), mock.patch.object(fetch.GitHub, "_gh_token", return_value=""), \
                 mock.patch.object(build, "ROOT", Path(cls.tmp.name)), mock.patch.object(build, "DIST", cls.dist), \
-                mock.patch.object(sys, "argv", ["build.py"]), mock.patch.dict(os.environ, {"WTL_PRIVATE_NAMES": "secret-one"}), \
+                mock.patch.object(sys, "argv", ["build.py"]), mock.patch.dict(os.environ, {"WTL_PRIVATE_NAMES": "wtlnvidiagfx, secret-one"}), \
                 contextlib.redirect_stdout(cls.out), contextlib.redirect_stderr(cls.out):
             build.main()
         cls.warnings = list(WARNINGS)
@@ -132,7 +132,7 @@ class WholeBuild(unittest.TestCase):
 
     def test_the_private_name_is_reported_but_not_printed(self):
         hits = [w for w in self.warnings if "must stay private" in w]
-        self.assertEqual(hits, ["Norm/issues/1/index.html: 1 mention(s) of name no. 1 in WTL_PRIVATE_NAMES, which must stay private"])
+        self.assertEqual(hits, ["Norm/issues/1/index.html: 1 mention(s) of name no. 2 in WTL_PRIVATE_NAMES, which must stay private"])
         self.assertFalse([w for w in self.warnings if "is OFF" in w])
         self.assertNotIn("secret-one", self.out.getvalue().lower())
 
@@ -145,13 +145,48 @@ class WholeBuild(unittest.TestCase):
 
     def test_a_name_in_site_json_that_is_not_live_is_named_and_the_build_goes_on(self):
         named = [w for w in self.warnings if w.startswith("site.json")]
-        self.assertIn('site.json groups "Graphics": WTLNvidiaGfx is not a public repo', named)
+        self.assertIn('site.json groups "Graphics": WTLIntelGfx is not a public repo', named)
+        self.assertEqual(len([w for w in named if w.startswith('site.json groups "Graphics": ***')]), 1)   # WTLNvidiaGfx is on the private list
         self.assertTrue((self.dist / "index.html").exists())
+
+    def test_a_private_name_in_site_json_is_not_printed_by_the_warning_about_it(self):
+        """WTLNvidiaGfx is in site.json and in the private list of this build: the warning names the entry without the name"""
+        self.assertNotIn("wtlnvidiagfx", self.out.getvalue().lower())
+        self.assertIn("***", [w for w in self.warnings if w.startswith("site.json")][0])
 
     def test_the_link_checker_accepts_it(self):
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "check_links.py"), str(self.dist)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertNotIn("missing anchor", r.stdout)
+
+
+def guard_warnings(env):
+    """the warnings of a whole build run with exactly this environment (no names unless env has them)"""
+    with tempfile.TemporaryDirectory() as tmp:
+        site = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+        site.update(hidden=["Shy", "watchthelight-labs.github.io"], renamed={}, merged=[])
+        (Path(tmp) / "site.json").write_text(json.dumps(site), encoding="utf-8")
+        WARNINGS.clear()
+        with mock.patch.object(fetch.GitHub, "get", get), mock.patch.object(fetch.GitHub, "_gh_token", return_value=""), \
+                mock.patch.object(build, "ROOT", Path(tmp)), mock.patch.object(build, "DIST", Path(tmp) / "dist"), \
+                mock.patch.object(sys, "argv", ["build.py"]), mock.patch.dict(os.environ, env, clear=True), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            build.main()
+        return [w for w in WARNINGS if "WTL_PRIVATE_NAMES" in w]
+
+
+class GuardOff(unittest.TestCase):
+    def test_a_build_in_actions_without_names_says_so_once(self):
+        found = guard_warnings({"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "push"})
+        self.assertEqual(len(found), 1)
+        self.assertIn("OFF", found[0])
+
+    def test_a_pull_request_has_no_secret_and_says_nothing(self):
+        self.assertEqual(guard_warnings({"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "pull_request"}), [])
+
+    def test_a_local_build_or_a_list_is_quiet(self):
+        self.assertEqual(guard_warnings({}), [])
+        self.assertEqual(guard_warnings({"GITHUB_ACTIONS": "true", "WTL_PRIVATE_NAMES": "nothing-here"}), [])
 
 
 if __name__ == "__main__":
