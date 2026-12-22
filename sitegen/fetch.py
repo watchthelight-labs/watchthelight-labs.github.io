@@ -39,6 +39,18 @@ def is_rate_limit(e):
     return e.code in (403, 429) and bool(h.get("Retry-After") or h.get("x-ratelimit-remaining") == "0")
 
 
+def is_too_large(e):
+    """True when GitHub will not render a file because it is too large (over 1 MB): a 403 that is no rate limit, or the
+    API's own "too_large" answer. Everything else (500, 502, 401, a 403 that talks of a rate limit) is a failure."""
+    try:
+        body = (e.read() or b"").decode("utf-8", "replace").lower()
+    except Exception:   # noqa: BLE001  the body is only a second opinion
+        body = ""
+    if "too_large" in body or "too large" in body:
+        return True
+    return e.code == 403 and not is_rate_limit(e) and "rate limit" not in body
+
+
 def rate_wait(e):
     """Seconds to wait for a rate limit (see is_rate_limit), else None, also when the wait is longer than MAX_WAIT."""
     if not is_rate_limit(e):
@@ -151,6 +163,10 @@ def collect(org: str, skip, cache=False):
         for i in issues:
             i["comment_list"] = gh.pages(f"/repos/{org}/{name}/issues/{i['number']}/comments", HTML, 3) if i["comments"] else []
         tree = gh.get(f"/repos/{org}/{name}/git/trees/{branch}?recursive=1")
+        readme = gh.get(f"/repos/{org}/{name}/readme", HTML, raw=True)
+        if readme is not None and (tree is None or tree.get("truncated")):
+            # a repo with a README has files: a tree that is missing or cut would drop its docs and turn their links into GitHub links
+            raise RuntimeError(f"{name}: GitHub gave no complete file tree for a repo that has a README; not publishing a half-empty site")
         if tree is None:
             warn(f"{name}: no file tree from GitHub, its docs are missing")
             tree = {"tree": []}
@@ -158,7 +174,6 @@ def collect(org: str, skip, cache=False):
             warn(f"{name}: the file tree was truncated by GitHub, some docs are missing")
         md = sorted(t["path"] for t in tree["tree"] if t["type"] == "blob" and t["path"].lower().endswith(".md")
                     and not SKIP_MD.match(t["path"]))
-        readme = gh.get(f"/repos/{org}/{name}/readme", HTML, raw=True)
         if readme is None and any(re.match(r"readme(\.\w+)?$", t["path"], re.I) for t in tree["tree"]):
             raise RuntimeError(f"GitHub no longer shows the README of {name}; not publishing a half-empty site")
         docs, stubbed = {}, []
@@ -171,8 +186,8 @@ def collect(org: str, skip, cache=False):
                     warn(f"{name}/{p}: gone since the file list was read; left out")
                     continue
                 docs[p] = article(text)
-            except urllib.error.HTTPError as e:   # e.g. 403 for a file over 1 MB: this page only links to GitHub
-                if is_rate_limit(e):   # a used-up limit hits every later file too: fail the build, do not publish a stub site
+            except urllib.error.HTTPError as e:   # a file over 1 MB: this page only links to GitHub
+                if not is_too_large(e):   # a rate limit, a 5xx that outlived its retries, a 401: fail the build, do not publish a stub site
                     raise
                 warn(f"{name}/{p}: GitHub answered {e.code}; the page links to GitHub instead")
                 docs[p] = (f'<p>This file can\'t be shown here. <a class="ext" target="_blank" rel="noopener" '

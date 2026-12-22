@@ -12,11 +12,11 @@ REPO = {"name": "a", "default_branch": "main", "private": False, "archived": Fal
         "description": "d", "language": "C", "license": None, "stargazers_count": 0, "pushed_at": "2026-01-01T00:00:00Z"}
 
 
-def http_error(code, **headers):
+def http_error(code, body=b"{}", **headers):
     h = email.message.Message()
     for k, v in headers.items():
         h[k.replace("_", "-")] = str(v)
-    return urllib.error.HTTPError("https://api.github.com/x", code, "x", h, io.BytesIO(b"{}"))
+    return urllib.error.HTTPError("https://api.github.com/x", code, "x", h, io.BytesIO(body))
 
 
 class Fake:
@@ -63,6 +63,20 @@ class Collect(unittest.TestCase):
         self.assertEqual(len(WARNINGS), 1)
         self.assertIn("docs/big.md", WARNINGS[0])
 
+    def test_the_api_s_own_too_large_answer_is_a_stub_too(self):
+        err = http_error(403, b'{"message":"This file is too large","errors":[{"code":"too_large"}]}')
+        repos, _ = run(Fake(blobs("README.md", "docs/big.md"), contents={"docs/big.md": err}))
+        self.assertEqual(repos[0]["stubbed"], ["docs/big.md"])
+
+    def test_any_other_error_on_a_file_fails_the_build(self):
+        """only a file that is too large may become a stub; a server error that outlived its retries or a refused token must not
+        publish a site with its documents replaced"""
+        for err in (http_error(500), http_error(502), http_error(503), http_error(401), http_error(400),
+                    http_error(403, b'{"message":"You have exceeded a secondary rate limit"}')):
+            fake = Fake(blobs("README.md", "docs/a.md"), contents={"docs/a.md": err})
+            with self.assertRaises(urllib.error.HTTPError, msg=str(err.code)):
+                run(fake)
+
     def test_a_rate_limit_on_a_file_fails_the_build(self):
         for err in (http_error(403, x_ratelimit_remaining=0, x_ratelimit_reset=9999999999),
                     http_error(429, retry_after=5000)):
@@ -88,13 +102,21 @@ class Collect(unittest.TestCase):
         self.assertEqual(WARNINGS, [])
         self.assertEqual(repos[0]["stubbed"], [])
 
-    def test_a_cut_off_file_tree_is_reported(self):
-        run(Fake({"tree": [], "truncated": True}))
-        self.assertTrue([w for w in WARNINGS if "truncated" in w or "cut off" in w], WARNINGS)
+    def test_a_cut_off_or_missing_file_tree_of_a_repo_with_a_readme_fails_the_build(self):
+        """the docs would vanish and their links turn into GitHub links, with nothing to show it; the old site stays up"""
+        for tree in ({"tree": [{"path": "README.md", "type": "blob"}], "truncated": True}, None):
+            with self.assertRaises(RuntimeError, msg=str(tree)):
+                run(Fake(tree))
 
-    def test_a_missing_file_tree_is_reported(self):
-        run(Fake(None))
-        self.assertEqual(len(WARNINGS), 1)
+    def test_a_cut_off_or_missing_file_tree_of_a_repo_without_one_is_reported(self):
+        """an empty repo answers 409 for its tree and 404 for its README"""
+        for tree in ({"tree": [], "truncated": True}, None):
+            fake = Fake(tree)
+            orig = fake.get
+            fake.get = lambda gh, path, *a, **k: None if path.endswith("/readme") else orig(gh, path, *a, **k)
+            repos, _ = run(fake)
+            self.assertEqual(len(WARNINGS), 1, tree)
+            self.assertEqual(repos[0]["docs"], {})
 
     def test_a_repo_that_vanishes_during_the_build_fails_it(self):
         """a 404 or 409 comes back as None: an empty answer for these would publish a half-empty page as if all was well"""
