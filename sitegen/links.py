@@ -11,7 +11,8 @@ import posixpath
 import re
 import urllib.parse
 
-ATTR = re.compile(r'\b(href|src)="([^"]*)"')
+ATTR = re.compile(r'(?<![\w-])(href|src)="([^"]*)"')   # not data-src and the like
+TAG = re.compile(r"<[a-zA-Z][^>]*>")                  # attributes count inside tags only, not in code samples
 
 
 def md_page(repo: str, path: str) -> str:
@@ -91,7 +92,7 @@ class Linker:
             kind = "blob" if "." in posixpath.basename(target) else "tree"
             return f'href="https://github.com/{self.org}/{repo}/{kind}/{branch}/{urllib.parse.quote(target)}" data-ext="1"'
 
-        html = ATTR.sub(one, html)
+        html = TAG.sub(lambda t: ATTR.sub(one, t.group(0)), html)
         # GitHub prefixes heading ids with "user-content-"; strip it so #anchors work on the site
         html = html.replace('id="user-content-', 'id="').replace('name="user-content-', 'name="')
         # leaving the site: new tab, no opener, and a small arrow (merged into whatever the tag already has)
