@@ -4,6 +4,7 @@
 - github.com/<org>/<repo>, its .md files, issues, releases  -> the matching site page
 - relative .md links                                         -> the site page of that file
 - relative images                                            -> raw.githubusercontent.com (so they show)
+- pictures attached to issues                                -> their lasting address (the API's signed one dies in 5 minutes)
 - other files of ours (code, plists)                         -> GitHub's file view, marked as leaving the site
 - everything else (third-party sites)                        -> unchanged, opens in a new tab, marked as leaving
 """
@@ -13,6 +14,7 @@ import urllib.parse
 
 ATTR = re.compile(r'(?<![\w-])(href|src)="([^"]*)"')   # not data-src and the like
 TAG = re.compile(r"<[a-zA-Z][^>]*>")                  # attributes count inside tags only, not in code samples
+SIGNED = re.compile(r"^https://private-user-images\.githubusercontent\.com/\d+/\d+-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.\w+")
 
 
 def md_page(repo: str, path: str) -> str:
@@ -66,6 +68,9 @@ class Linker:
             if not url or url.startswith(("#", "mailto:", "data:")):
                 return m.group(0)
             if url.startswith(("http://", "https://")):
+                signed = SIGNED.match(url)
+                if signed:
+                    url = "https://github.com/user-attachments/assets/" + signed.group(1)
                 g = self.gh.match(url)
                 if g and attr == "src":
                     b = re.match(r"^/(?:blob|raw)/(.+)$", g.group(2) or "")

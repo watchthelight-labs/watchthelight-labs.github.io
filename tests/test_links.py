@@ -25,6 +25,19 @@ class Rewrite(unittest.TestCase):
         s = '<img src="https://camo.example/x" data-canonical-src="a.png">'
         self.assertEqual(self.l.rewrite(s, "r"), s)
 
+    def test_signed_picture_links_become_lasting_ones(self):
+        """the API signs these for five minutes; a page lives for six hours or longer"""
+        u = "15576cc9-e388-4084-a3f8-0123456789ab"
+        signed = f"https://private-user-images.githubusercontent.com/80904010/687360982-{u}.png?jwt=aaa.bbb.ccc"
+        out = self.l.rewrite(f'<a href="{signed}"><img src="{signed}" alt="x"></a><video src="{signed.replace(".png", ".mp4")}"></video>', "r")
+        self.assertNotIn("jwt=", out)
+        self.assertNotIn("private-user-images", out)
+        self.assertEqual(out.count(f"https://github.com/user-attachments/assets/{u}\""), 3)
+
+    def test_other_signed_links_stay(self):
+        s = '<img src="https://private-user-images.githubusercontent.com/1/no-uuid-here.png?jwt=x">'
+        self.assertEqual(self.l.rewrite(s, "r"), s)
+
     def test_md_page_quotes(self):
         self.assertEqual(md_page("r", "docs/a b.md"), "/r/docs/a%20b/")
 
