@@ -1,21 +1,46 @@
 # <wtl> project: watchthelight-labs.github.io | file: .github/workflows/deploy.yml | author: watchthelight </wtl>
 # Build labs.watchthelight.org from the live repo list and deploy it to GitHub Pages: on every push, by hand, and on
 # a schedule (new repos, releases and stars show up by themselves). GitHub starts scheduled runs late or drops them:
-# written as every 6 hours, they came 7 to 29 hours apart in December 2026.
+# written as every 6 hours, they came 7 to 29 hours apart in December 2026. A pull request only gets the checks:
+# no secret, no deploy.
 name: deploy
 on:
   push:
     branches: [main]
+  pull_request:
   schedule:
     - cron: "23 */6 * * *"
   workflow_dispatch:
 permissions:
   contents: read
+# deploys queue one behind the other; a pull request has its own group, so it can never replace a waiting deploy
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # what a pull request gets: the same checks as the build job, read only, without the secret and without a deploy
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: check the site's own text
+        run: python3 tools/lint_text.py site.json src/page.html sitegen/render.py README.md
+      - name: pillow (link-preview images) and pyyaml (workflow tests)
+        run: python3 -m pip install --quiet --require-hashes -r requirements.txt
+      - name: tests
+        run: python3 -m unittest discover -s tests -t .
+      - name: build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 build.py
+      - name: check links
+        run: python3 tools/check_links.py
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # the build installs a package and renders fetched text: it may read, but it can't publish
@@ -24,6 +49,8 @@ jobs:
       pages: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: check the site's own text
+        run: python3 tools/lint_text.py site.json src/page.html sitegen/render.py README.md
       - name: pillow (link-preview images) and pyyaml (workflow tests)
         run: python3 -m pip install --quiet --require-hashes -r requirements.txt
       - name: tests
@@ -36,14 +63,13 @@ jobs:
         run: python3 build.py
       - name: check links
         run: python3 tools/check_links.py
-      - name: check the site's own text
-        run: python3 tools/lint_text.py site.json src/page.html sitegen/render.py
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
         with:
           path: dist
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
