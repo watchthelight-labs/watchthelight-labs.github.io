@@ -75,7 +75,8 @@ def main():
         r["slug"] = "site" if r["name"] == site["site_repo"] else r["name"]
         r["hidden"] = r["name"] in site["hidden"]
     linker = Linker(site["org"], {r["name"]: {"slug": r["slug"], "branch": r["branch"], "docs": set(r["docs"]),
-                                              "issues": {i["number"] for i in r["issues"]}} for r in repos})
+                                              "issues": {i["number"] for i in r["issues"]},
+                                              "releases": bool(r["releases"])} for r in repos})
     built = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pages = Pages(site, built)
 

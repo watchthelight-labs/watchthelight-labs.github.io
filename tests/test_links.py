@@ -3,7 +3,8 @@ import unittest
 
 from sitegen.links import Linker, demote, md_page
 
-REPOS = {"r": {"slug": "r", "branch": "main", "docs": {"docs/X.md", "docs/a b.md"}, "issues": {3}}}
+REPOS = {"r": {"slug": "r", "branch": "main", "docs": {"docs/X.md", "docs/a b.md"}, "issues": {3}, "releases": True},
+         "bare": {"slug": "bare", "branch": "main", "docs": set(), "issues": set(), "releases": False}}
 
 
 class Rewrite(unittest.TestCase):
@@ -46,6 +47,22 @@ class Rewrite(unittest.TestCase):
         for own in ("main", "stars", "issuecomment-12"):      # a comment must not take over an id of the page around it
             s = f'<a id="user-content-{own}"></a>'
             self.assertEqual(self.l.rewrite(s, "r"), s)
+
+    def test_only_pages_that_are_built_are_linked(self):
+        """a link nobody built a page for stays a GitHub link: the link check must not fail because of somebody's comment"""
+        gh = "https://github.com/o/"
+        for url in ("bare/issues", "bare/issues/new", "bare/releases", "bare/releases/tag/v1", "r/issues/4", "r/issues/01", "r/issues/0",
+                    "r/issues/%EF%BC%91", "r/issues/\u0663", "r/blob/main/docs/none.md", "nothere/issues/3"):
+            out = self.l.rewrite(f'<a href="{gh}{url}">x</a>', "r")
+            self.assertIn(f'href="{gh}{url}"', out, url)
+            self.assertIn("ext", out, url)
+
+    def test_pages_that_are_built_are_still_linked(self):
+        gh = "https://github.com/o/"
+        for url, want in (("r/issues", "/r/issues/"), ("r/issues/new", "/r/issues/"), ("r/issues/3", "/r/issues/3/"),
+                          ("r/releases", "/r/releases/"), ("r/releases/tag/v1", "/r/releases/#v1"), ("bare", "/bare/")):
+            out = self.l.rewrite(f'<a href="{gh}{url}">x</a>', "r")
+            self.assertIn(f'href="{want}"', out, url)
 
     def test_md_page_quotes(self):
         self.assertEqual(md_page("r", "docs/a b.md"), "/r/docs/a%20b/")

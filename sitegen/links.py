@@ -39,7 +39,8 @@ def md_page(repo: str, path: str) -> str:
 
 class Linker:
     def __init__(self, org: str, repos: dict):
-        """repos: name -> {"slug" (URL folder), "branch", "docs": set of md paths, "issues": set of numbers}"""
+        """repos: name -> {"slug" (URL folder), "branch", "docs": set of md paths, "issues": set of numbers,
+        "releases": True when the repo has a releases page}. A link becomes a site link only when that page is built."""
         self.org, self.repos = org, repos
         self.gh = re.compile(rf"^https?://github\.com/{re.escape(org)}/([^/?#]+)(/[^?#]*)?(\?[^#]*)?(#.*)?$", re.I)
 
@@ -59,13 +60,13 @@ class Linker:
             if path.lower().endswith(".md") and (path in info["docs"] or path.lower() == "readme.md"):
                 return md_page(s, path) + anchor
             return None
-        m = re.match(r"^/issues/(\d+)$", rest)
+        m = re.match(r"^/issues/([1-9][0-9]*)$", rest, re.A)   # "01" is not the page of issue 1
         if m and int(m.group(1)) in info["issues"]:
             return f"/{s}/issues/{m.group(1)}/{anchor}"
-        if rest in ("/issues", "/issues/new") or rest.startswith("/issues?"):
+        if rest in ("/issues", "/issues/new") and info["issues"]:
             return f"/{s}/issues/"
         m = re.match(r"^/releases(?:/tag/(.+))?$", rest)
-        if m:
+        if m and info.get("releases"):
             return f"/{s}/releases/" + (f"#{urllib.parse.unquote(m.group(1))}" if m.group(1) else "")
         return None
 
