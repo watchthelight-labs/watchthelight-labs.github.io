@@ -32,15 +32,28 @@ ROOT = Path(__file__).resolve().parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 
 
+REPO_FILES = {"og.png"}   # files the build writes into every repo's folder; a page can't have that name
+
+
+def clashes(url: str) -> bool:
+    """True when the folder of this page address would have to sit on a file the build writes (og.png.md -> /Repo/og.png/)"""
+    parts = urllib.parse.unquote(url).strip("/").split("/")
+    return len(parts) > 1 and parts[1] in REPO_FILES
+
+
 def write(path: str, text: str, seen: dict, origin: str) -> bool:
-    """path is a site URL ("/x/y/" or "/404.html"). False when another page already has that address."""
+    """path is a site URL ("/x/y/" or "/404.html"). False when another page or a file already has that address."""
     rel = urllib.parse.unquote(path.strip("/"))   # the URL may be percent-encoded; the folder name is not
     f = DIST / (rel if rel.endswith((".html", ".xml", ".txt")) else (rel + "/index.html" if rel else "index.html"))
     if f in seen:
         warn(f"two pages want {path}: {seen[f]} and {origin}; keeping the first")
         return False
     seen[f] = origin
-    f.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        f.parent.mkdir(parents=True, exist_ok=True)
+    except (FileExistsError, NotADirectoryError):   # a file is where this page needs a folder
+        warn(f"{origin} wants {path}, where a file is; leaving it out")
+        return False
     f.write_text(text, encoding="utf-8", newline="\n")
     return True
 
@@ -74,6 +87,12 @@ def main():
     for r in repos:
         r["slug"] = "site" if r["name"] == site["site_repo"] else r["name"]
         r["hidden"] = r["name"] in site["hidden"]
+    for r in repos:   # a document that cannot be written is not a page, so nothing may link to it or list it
+        for p in [p for p in r["docs"] if clashes(md_page(r["slug"], p))]:
+            warn(f"{r['name']} {p}: its address is a file the build writes; leaving it out")
+            del r["docs"][p]
+            if p in r["stubbed"]:
+                r["stubbed"].remove(p)
     linker = Linker(site["org"], {r["name"]: {"slug": r["slug"], "branch": r["branch"], "docs": set(r["docs"]),
                                               "issues": {i["number"] for i in r["issues"]},
                                               "releases": bool(r["releases"])} for r in repos})

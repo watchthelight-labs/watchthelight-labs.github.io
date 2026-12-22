@@ -49,6 +49,23 @@ class Write(unittest.TestCase):
         self.assertIn("docs/x/README.md", WARNINGS[0])
         WARNINGS.clear()
 
+    def test_a_page_whose_folder_would_be_a_file_is_left_out(self):
+        from sitegen.warn import WARNINGS
+        WARNINGS.clear()
+        (build.DIST / "r").mkdir()
+        (build.DIST / "r" / "og.png").write_bytes(b"png")
+        self.assertFalse(build.write("/r/og.png/", "x", self.seen, "r og.png.md"))
+        self.assertFalse(build.write("/r/og.png/deeper/", "x", self.seen, "r og.png/deeper.md"))
+        self.assertEqual((build.DIST / "r" / "og.png").read_bytes(), b"png")
+        self.assertEqual(len(WARNINGS), 2)
+        WARNINGS.clear()
+
+    def test_clashes_names_only_the_files_of_the_build(self):
+        for url in ("/r/og.png/", "/r/og.png/x/", "/r/og.png%2Fx/"):
+            self.assertTrue(build.clashes(url), url)
+        for url in ("/r/", "/r/docs/og.png/", "/r/og.png.txt/", "/og.png/", "/r/docs/"):
+            self.assertFalse(build.clashes(url), url)
+
 
 class Stubs(unittest.TestCase):
     SITE = {"url": "https://x.test", "renamed": {"old": "new", "gone": "new"}, "merged": ["gone"]}

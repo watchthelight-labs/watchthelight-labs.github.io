@@ -43,8 +43,8 @@ def release(tag, **kw):
 README = (f'<h1>Norm</h1><a id="user-content-use" class="anchor" href="#use"></a><h2>Use</h2><p><a href="docs/a.md#part">doc</a> <a href="src/main.c">code</a> '
           f'<a href="{GH}/Norm/issues/1">issue</a> <a href="{GH}/Norm/pull/2">change</a> <a href="{GH}/Norm/issues/99">gone</a> <a href="{GH}/Norm/blob/main/none.md">no page</a> '
           f'<a href="../../elsewhere">up</a> <a href="{GH}/Norm/releases/tag/v1">v1</a> <a href="https://example.org/">other</a> <img src="pic.png">'
-          f'<a href="{GH}/Norm/issues/01">zero</a> <a href="{GH}/Quiet/issues">no issues</a> <a href="{GH}/Quiet/releases">no releases</a> <a href="{GH}/Quiet/releases/tag/v1">no tag</a></p>')
-FILES = {"docs/a.md": '<h2><a id="user-content-part" class="anchor" href="#part"></a>Part</h2>', "docs/README.md": "<p>folder text</p>", "docs.md": "<p>same address</p>", "Upper.MD": "<p>x</p>"}
+          f'<a href="{GH}/Norm/issues/01">zero</a> <a href="og.png.md">clash</a> <a href="{GH}/Quiet/issues">no issues</a> <a href="{GH}/Quiet/releases">no releases</a> <a href="{GH}/Quiet/releases/tag/v1">no tag</a></p>')
+FILES = {"docs/a.md": '<h2><a id="user-content-part" class="anchor" href="#part"></a>Part</h2>', "docs/README.md": "<p>folder text</p>", "docs.md": "<p>same address</p>", "Upper.MD": "<p>x</p>", "og.png.md": "<p>a file</p>"}
 ANSWERS = {
     f"/orgs/{ORG}/repos": [repo("Norm"), repo("Old", archived=True), repo("Secret-One", private=True), repo("Shy"), repo("Quiet", has_issues=False, language=None, license=None),
                             *(repo(n, has_issues=False) for n in ("research", "agents", "watchthelight-labs.github.io"))],
@@ -118,7 +118,7 @@ class WholeBuild(unittest.TestCase):
                      f'src="https://raw.githubusercontent.com/{ORG}/Norm/main/pic.png"'):
             self.assertIn(want, text)
         for out in (f"{GH}/Norm/blob/main/src/main.c", f"{GH}/Norm/pull/2", f"{GH}/Norm/issues/99", f"{GH}/Norm/blob/main/none.md", f"{GH}/Norm", "https://example.org/",
-                    f"{GH}/Norm/issues/01", f"{GH}/Quiet/issues", f"{GH}/Quiet/releases", f"{GH}/Quiet/releases/tag/v1"):
+                    f"{GH}/Norm/blob/main/og.png.md", f"{GH}/Norm/issues/01", f"{GH}/Quiet/issues", f"{GH}/Quiet/releases", f"{GH}/Quiet/releases/tag/v1"):
             self.assertRegex(text, rf'<a href="{out}" class="ext" target="_blank" rel="noopener[^"]*">')
 
     def test_drafts_pulls_and_logs_are_left_out(self):
@@ -137,7 +137,10 @@ class WholeBuild(unittest.TestCase):
 
     def test_the_double_address_is_reported(self):
         self.assertEqual(len([w for w in self.warnings if "two pages want /Norm/docs/" in w]), 1)
-        self.assertEqual(len(self.warnings), 2)
+        self.assertEqual(len([w for w in self.warnings if "og.png.md" in w]), 1)
+        self.assertNotIn("/Norm/og.png/", self.page("Norm"))
+        self.assertEqual((self.dist / "Norm" / "og.png").read_bytes()[:4], b"\x89PNG")
+        self.assertEqual(len(self.warnings), 3)
 
     def test_the_link_checker_accepts_it(self):
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "check_links.py"), str(self.dist)], capture_output=True, text=True)
