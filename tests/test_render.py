@@ -169,5 +169,34 @@ class ThroughThePages(unittest.TestCase):
         self.assertIn("<h3>Sub</h3>", out)
 
 
+class Addresses(unittest.TestCase):
+    """an address from GitHub goes into an attribute as text, like everything else"""
+    BAD = 'https://x.test/"onmouseover="1'
+    linker = ThroughThePages.linker
+
+    def attrs(self, html):
+        from html.parser import HTMLParser
+        found = []
+        p = HTMLParser()
+        p.handle_starttag = lambda tag, attrs: found.append((tag, sorted(k for k, _ in attrs)))
+        p.feed(html)
+        return found
+
+    def test_no_address_can_add_an_attribute(self):
+        rel = {"tag": "v1", "name": "v1", "published": None, "prerelease": False, "body_html": "", "assets":
+               [{"name": "a.zip", "url": self.BAD, "size": 1, "downloads": 0}]}
+        i = {"number": 1, "title": "T", "state": "open", "labels": [], "user": "u", "created": None, "url": self.BAD, "body_html": "",
+             "comments": [{"user": "v", "created": None, "url": 'https://x.test/#issuecomment-1"onmouseover="1', "body_html": ""}]}
+        r = repo(url=self.BAD, releases=[rel], issues=[i])
+        p = Pages(SITE, "b")
+        for out in (p.releases_page(r, self.linker), p.issues_page(r), p.issue_page(r, i, self.linker), p.side(r, "README.md")):
+            for tag, names in self.attrs(out):
+                self.assertNotIn("onmouseover", names, out)
+
+    def test_a_plain_address_is_unchanged(self):
+        r = repo(url="https://github.com/o/R")
+        self.assertIn('href="https://github.com/o/R" target="_blank"', Pages(SITE, "b").side(r, "README.md"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -171,7 +171,7 @@ class Pages:
   <dl class="side-meta">{meta}</dl>
   <div class="clone"><code>{esc(clone)}</code><button type="button" aria-live="polite" data-copy="{esc(clone)}">copy</button></div>
   {docs_html}
-  <a class="ext gh" href="{r['url']}" target="_blank" rel="noopener">View on GitHub</a>
+  <a class="ext gh" href="{esc(r['url'])}" target="_blank" rel="noopener">View on GitHub</a>
 </aside>"""
 
     def crumbs(self, r, parts):
@@ -204,7 +204,7 @@ class Pages:
     def releases_page(self, r, linker):
         out = []
         for x in r["releases"]:
-            assets = "".join(f'<li><a class="ext" href="{a["url"]}" target="_blank" rel="noopener">{esc(a["name"])}</a>'
+            assets = "".join(f'<li><a class="ext" href="{esc(a["url"])}" target="_blank" rel="noopener">{esc(a["name"])}</a>'
                              f' <span class="dim">{size(a["size"])} · {downloads(a["downloads"])}</span></li>'
                              for a in x["assets"])
             pre = ' <span class="tag-pre">pre-release</span>' if x["prerelease"] else ""
@@ -226,7 +226,7 @@ class Pages:
                     f'<div class="dim">{esc(i["user"])} · opened {ago(i["created"])} · {len(i["comments"])} comments {labels}</div></li>')
         open_ = [i for i in r["issues"] if i["state"] == "open"]
         closed = [i for i in r["issues"] if i["state"] != "open"]
-        content = (f"<h1>Issues</h1><p class=\"dim\">To open a new one, use <a class=\"ext\" href=\"{r['url']}/issues/new/choose\" "
+        content = (f"<h1>Issues</h1><p class=\"dim\">To open a new one, use <a class=\"ext\" href=\"{esc(r['url'])}/issues/new/choose\" "
                    f"target=\"_blank\" rel=\"noopener\">GitHub</a>.</p>"
                    + (f"<h2>Open ({len(open_)})</h2><ul class=\"issue-list\">{''.join(row(i) for i in open_)}</ul>" if open_ else "<p>No open issues.</p>")
                    + (f"<h2>Closed ({len(closed)})</h2><ul class=\"issue-list\">{''.join(row(i) for i in closed)}</ul>" if closed else ""))
@@ -238,7 +238,7 @@ class Pages:
         n, s = r["name"], r["slug"]
 
         def post(user, created, body_html, first=False, url=""):
-            idattr = f' id="{url.rpartition("#")[2]}"' if "#issuecomment-" in url else ""
+            idattr = f' id="{esc(url.rpartition("#")[2])}"' if "#issuecomment-" in url else ""
             return (f'<div class="post{" first" if first else ""}"{idattr}><div class="post-head"><b>{esc(user)}</b>'
                     f' <span class="dim">{when(created)}</span></div>'
                     f'<div class="prose-inner">{demote(linker.rewrite(body_html, n)) or "<p class=dim>(no text)</p>"}</div></div>')
@@ -246,7 +246,7 @@ class Pages:
         thread = post(i["user"], i["created"], i["body_html"], True) + "".join(post(c["user"], c["created"], c["body_html"], url=c["url"]) for c in i["comments"])
         content = (f'<h1>{esc(i["title"])} <span class="dim">#{i["number"]}</span></h1>'
                    f'<div class="issue-meta"><span class="state {i["state"]}">{i["state"]}</span>{labels}</div>{thread}'
-                   f'<p class="reply"><a class="ext" href="{i["url"]}" target="_blank" rel="noopener">Reply on GitHub</a></p>')
+                   f'<p class="reply"><a class="ext" href="{esc(i["url"])}" target="_blank" rel="noopener">Reply on GitHub</a></p>')
         body = self.repo_layout(r, "#issues", self.crumbs(r, [f'<a href="/{s}/issues/">Issues</a>', f"#{i['number']}"]), content)
         return self.shell(f"/{s}/issues/{i['number']}/", f"{i['title']} · {n} #{i['number']}",
                           f"{n} issue #{i['number']}: {i['title']}", body, og=f"/{s}/og.png", nav=self.nav_for(r))
