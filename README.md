@@ -27,4 +27,4 @@ python tools/check_links.py
 python -m http.server -d dist
 ```
 
-`WTL_PRIVATE_NAMES` (comma separated; in Actions a repository secret of the same name, which `deploy.yml` passes to the build step) lists names that must not appear on any page. The build then warns once per page with a count, and never prints the name. It warns only, so the build still passes.
+`WTL_PRIVATE_NAMES` (comma separated; in Actions a repository secret of the same name, which `deploy.yml` passes to the build step) lists names that must not appear on any written file. The build compares on plain text: entities, percent-encoding, tags, zero-width characters and hyphen variants don't hide a name. It warns once per page and name, with the name's number in the list and the page address with the name replaced by `***`, and never prints the name. It warns only, so the build still passes: otherwise a stranger who knew a name could stop every deploy by writing it in a comment. In Actions, an empty list gives one warning that the check is off.

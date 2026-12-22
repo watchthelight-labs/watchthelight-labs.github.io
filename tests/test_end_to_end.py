@@ -132,7 +132,8 @@ class WholeBuild(unittest.TestCase):
 
     def test_the_private_name_is_reported_but_not_printed(self):
         hits = [w for w in self.warnings if "must stay private" in w]
-        self.assertEqual(hits, ["Norm/issues/1/index.html: 1 mention(s) of a name that must stay private"])
+        self.assertEqual(hits, ["Norm/issues/1/index.html: 1 mention(s) of name no. 1 in WTL_PRIVATE_NAMES, which must stay private"])
+        self.assertFalse([w for w in self.warnings if "is OFF" in w])
         self.assertNotIn("secret-one", self.out.getvalue().lower())
 
     def test_the_double_address_is_reported(self):
