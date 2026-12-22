@@ -52,7 +52,7 @@ class Pages:
         n, o, s = r["name"], self.site["org"], r["slug"]
         badges = []
         if r["release"]:
-            badges.append(f'<img src="https://img.shields.io/github/v/release/{o}/{n}?{BADGE}&color=4d7a51&label=release" '
+            badges.append(f'<img src="https://img.shields.io/github/v/release/{o}/{n}?{BADGE}&color=4d7a51&label=release&include_prereleases" '
                           f'alt="latest release {esc(r["release"])}" loading="lazy">')
         if r["license"] and r["license"] != "NOASSERTION":
             badges.append(f'<img src="https://img.shields.io/github/license/{o}/{n}?{BADGE}&color=2a2d33" '

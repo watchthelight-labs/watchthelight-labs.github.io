@@ -53,5 +53,21 @@ class Ages(unittest.TestCase):
         self.assertEqual(ago(None), "")
 
 
+def repo(**kw):
+    r = {"name": "R", "slug": "R", "url": "https://github.com/o/R", "description": "d", "language": "C", "license": "MIT",
+         "stars": 0, "pushed": "2026-01-01T00:00:00Z", "release": "v1", "releases": [], "issues": [], "docs": ["README.md"]}
+    r.update(kw)
+    return r
+
+
+class Tiles(unittest.TestCase):
+    def test_release_badge_counts_pre_releases(self):
+        """shields.io leaves pre-releases out unless asked: a repo with only those showed 'no releases'"""
+        out = Pages(SITE, "b").tile(repo(release="v0.1-beta"))
+        self.assertRegex(out, r"github/v/release/o/R\?[^\"]*include_prereleases")
+
+
+
+
 if __name__ == "__main__":
     unittest.main()
