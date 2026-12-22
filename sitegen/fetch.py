@@ -106,11 +106,19 @@ class GitHub:
             key.write_text(text, encoding="utf-8")
         return text if raw else json.loads(text)
 
+    def need(self, path, accept=JSON):
+        """get() for something that has to be there. A repo that is deleted, moved or made private while the build runs
+        answers 404 from then on; read as "nothing", that would publish it half empty."""
+        data = self.get(path, accept)
+        if data is None:
+            raise RuntimeError(f"GitHub has nothing at {path.split('?')[0]} any more; not publishing a half-empty site")
+        return data
+
     def pages(self, path, accept=JSON, limit=10):
         out = []
         for page in range(1, limit + 1):
             sep = "&" if "?" in path else "?"
-            data = self.get(f"{path}{sep}per_page=100&page={page}", accept) or []
+            data = self.need(f"{path}{sep}per_page=100&page={page}", accept)
             out += data
             if len(data) < 100:
                 break
@@ -148,13 +156,19 @@ def collect(org: str, skip, cache=False):
             warn(f"{name}: the file tree was truncated by GitHub, some docs are missing")
         md = sorted(t["path"] for t in tree["tree"] if t["type"] == "blob" and t["path"].lower().endswith(".md")
                     and not SKIP_MD.match(t["path"]))
-        readme = article(gh.get(f"/repos/{org}/{name}/readme", HTML, raw=True) or "")
+        readme = gh.get(f"/repos/{org}/{name}/readme", HTML, raw=True)
+        if readme is None and any(re.match(r"readme(\.\w+)?$", t["path"], re.I) for t in tree["tree"]):
+            raise RuntimeError(f"GitHub no longer shows the README of {name}; not publishing a half-empty site")
         docs, stubbed = {}, []
         for p in md:
             if p.lower() == "readme.md":
                 continue
             try:
-                docs[p] = article(gh.get(f"/repos/{org}/{name}/contents/{urllib.parse.quote(p)}?ref={branch}", HTML, raw=True) or "")
+                text = gh.get(f"/repos/{org}/{name}/contents/{urllib.parse.quote(p)}?ref={branch}", HTML, raw=True)
+                if text is None:
+                    warn(f"{name}/{p}: gone since the file list was read; left out")
+                    continue
+                docs[p] = article(text)
             except urllib.error.HTTPError as e:   # e.g. 403 for a file over 1 MB: this page only links to GitHub
                 if is_rate_limit(e):   # a used-up limit hits every later file too: fail the build, do not publish a stub site
                     raise
@@ -180,7 +194,7 @@ def collect(org: str, skip, cache=False):
                         "comments": [{"user": c["user"]["login"], "created": c["created_at"], "url": c["html_url"],
                                       "body_html": c.get("body_html") or ""} for c in i["comment_list"]]}
                        for i in issues],
-            "readme_html": readme, "docs": docs, "stubbed": stubbed,
+            "readme_html": article(readme), "docs": docs, "stubbed": stubbed,
         })
     if gh.calls > CALL_WARN:
         warn(f"{gh.calls} GitHub API calls in one build; a token allows about 1,000 an hour")

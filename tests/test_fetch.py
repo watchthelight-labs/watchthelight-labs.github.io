@@ -96,6 +96,56 @@ class Collect(unittest.TestCase):
         run(Fake(None))
         self.assertEqual(len(WARNINGS), 1)
 
+    def test_a_repo_that_vanishes_during_the_build_fails_it(self):
+        """a 404 or 409 comes back as None: an empty answer for these would publish a half-empty page as if all was well"""
+        issue = {"number": 1, "title": "t", "state": "open", "html_url": "https://github.com/o/a/issues/1", "comments": 1,
+                 "user": {"login": "u"}, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}
+        for part in ("/releases", "/issues?", "/comments", "/readme"):
+            fake = Fake(blobs("README.md"))
+            orig = fake.get
+            fake.get = lambda gh, path, *a, **k: (None if part in path else [issue] if "/issues?" in path and "page=1" in path else orig(gh, path, *a, **k))
+            with self.assertRaises(RuntimeError, msg=part):
+                run(fake)
+
+    def test_a_repo_without_a_readme_is_fine(self):
+        fake = Fake(blobs("main.c"))
+        orig = fake.get
+        fake.get = lambda gh, path, *a, **k: None if path.endswith("/readme") else orig(gh, path, *a, **k)
+        repos, _ = run(fake)
+        self.assertEqual(repos[0]["readme_html"], "")
+
+    def test_a_file_that_is_gone_again_is_left_out(self):
+        fake = Fake(blobs("README.md", "docs/a.md"))
+        orig = fake.get
+        fake.get = lambda gh, path, *a, **k: None if "/contents/" in path else orig(gh, path, *a, **k)
+        repos, _ = run(fake)
+        self.assertEqual(repos[0]["docs"], {})
+        self.assertEqual(len(WARNINGS), 1)
+
+    def test_a_repo_with_issues_switched_off_is_built(self):
+        """GitHub answers 410 for its issue list"""
+        fake = Fake(blobs("README.md"), repos=(dict(REPO, has_issues=False),))
+        orig = fake.get
+
+        def get(gh, path, *a, **k):
+            if "/issues" in path:
+                raise http_error(410)
+            return orig(gh, path, *a, **k)
+        fake.get = get
+        repos, _ = run(fake)
+        self.assertEqual(repos[0]["issues"], [])
+
+    def test_a_draft_release_is_not_shown(self):
+        """a build with the owner's own token gets drafts in the list"""
+        rel = {"name": "", "published_at": None, "prerelease": False, "html_url": "https://github.com/o/a/releases/tag/x", "body_html": "", "assets": []}
+        fake = Fake(blobs("README.md"))
+        orig = fake.get
+        fake.get = lambda gh, path, *a, **k: ([dict(rel, tag_name="v2", draft=True), dict(rel, tag_name="v1", draft=False)]
+                                              if "/releases" in path and "page=1" in path else orig(gh, path, *a, **k))
+        repos, _ = run(fake)
+        self.assertEqual([x["tag"] for x in repos[0]["releases"]], ["v1"])
+        self.assertEqual(repos[0]["release"], "v1")
+
     def test_an_empty_repo_list_fails(self):
         with self.assertRaises(RuntimeError):
             run(Fake(blobs(), repos=()))
