@@ -1,8 +1,9 @@
 # <wtl> project: watchthelight-labs.github.io | file: tests/test_render.py | author: watchthelight </wtl>
 """python -m unittest discover -s tests -t ."""
-import unittest
-
 import datetime as dt
+import re
+import unittest
+from pathlib import Path
 
 from sitegen.links import Linker
 from sitegen.render import Pages, ago, downloads, size
@@ -118,6 +119,27 @@ class Sizes(unittest.TestCase):
         self.assertEqual(downloads(1), "1 download")
         self.assertEqual(downloads(9592), "9592 downloads")
         self.assertEqual(downloads(0), "0 downloads")
+
+
+class Policy(unittest.TestCase):
+    """the pages show text other people wrote: the browser is told to run our two script files and nothing else"""
+    page = (Path(__file__).resolve().parents[1] / "src" / "page.html").read_text(encoding="utf-8")
+
+    def rules(self):
+        m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', self.page)
+        self.assertIsNotNone(m)
+        self.assertLess(m.start(), self.page.index("<link"))      # it only counts for what comes after it
+        return dict((r.split(None, 1) + [""])[:2] for r in m.group(1).split("; "))
+
+    def test_only_our_own_scripts_run(self):
+        r = self.rules()
+        self.assertEqual((r["default-src"], r["script-src"], r["base-uri"], r["form-action"]), ("'none'", "'self'", "'none'", "'none'"))
+
+    def test_the_shell_itself_keeps_the_rules(self):
+        self.assertEqual(re.findall(r"<script(?![^>]* src=\"/)", self.page), [])
+        self.assertEqual(re.findall(r"\son\w+=", self.page), [])
+        for host in re.findall(r'<link[^>]* href="(https://[^/"]+)[^"]*"[^>]* rel="stylesheet"', self.page):
+            self.assertIn(host, self.rules()["style-src"])
 
 
 class ThroughThePages(unittest.TestCase):
