@@ -23,17 +23,15 @@ def when(iso):
 
 
 def ago(iso):
+    """Age in whole days (UTC): the page is read for hours after the build, so an age in hours would be wrong."""
     if not iso:
         return ""
-    d = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
-    if d.days >= 365:
-        return f"{d.days // 365} y ago"
-    if d.days >= 30:
-        return f"{d.days // 30} mo ago"
-    if d.days >= 1:
-        return f"{d.days} d ago"
-    h = d.seconds // 3600
-    return f"{h} h ago" if h else "just now"
+    days = (dt.datetime.now(dt.timezone.utc).date() - dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).date()).days
+    if days >= 365:
+        return f"{days // 365} y ago"
+    if days >= 30:
+        return f"{days // 30} mo ago"
+    return f"{days} d ago" if days >= 1 else "today"
 
 
 class Pages:

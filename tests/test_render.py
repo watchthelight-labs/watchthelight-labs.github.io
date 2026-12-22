@@ -2,7 +2,9 @@
 """python -m unittest discover -s tests -t ."""
 import unittest
 
-from sitegen.render import Pages
+import datetime as dt
+
+from sitegen.render import Pages, ago
 
 SITE = {"url": "https://example.test", "org": "o"}
 
@@ -33,6 +35,22 @@ class Shell(unittest.TestCase):
         self.assertIn('href="https://example.test/p/"', out)
         self.assertIn("Rebuilt 2026-01-01 00:00 UTC", out)
         self.assertNotIn("{{", out)
+
+
+class Ages(unittest.TestCase):
+    """a page stands for hours after its build: an age in hours is wrong soon after"""
+    def at(self, **back):
+        return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(**back)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def test_no_hours(self):
+        self.assertIn(ago(self.at(minutes=1)), ("today", "1 d ago"))        # the second one just after midnight UTC
+        self.assertIn(ago(self.at(hours=5)), ("today", "1 d ago"))
+        self.assertEqual(ago(self.at(days=1)), "1 d ago")
+        self.assertIn(ago(self.at(days=1, hours=5)), ("1 d ago", "2 d ago"))
+
+    def test_longer(self):
+        self.assertEqual([ago(self.at(days=n)) for n in (29, 30, 364, 365)], ["29 d ago", "1 mo ago", "12 mo ago", "1 y ago"])
+        self.assertEqual(ago(None), "")
 
 
 if __name__ == "__main__":
