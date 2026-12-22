@@ -25,3 +25,5 @@ python build.py --cache        # --cache keeps API answers in .cache/ for quick 
 python tools/check_links.py
 python -m http.server -d dist
 ```
+
+`WTL_PRIVATE_NAMES` (comma separated; in Actions a repository secret of the same name, which `deploy.yml` passes to the build step) lists names that must not appear on any page. The build then warns once per page with a count, and never prints the name. It warns only, so the build still passes.

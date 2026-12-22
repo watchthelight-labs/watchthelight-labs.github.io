@@ -33,6 +33,17 @@ class Deploy(unittest.TestCase):
         top = load("deploy.yml")["permissions"]
         self.assertEqual(top, {"contents": "read"})
 
+    def test_the_build_step_gets_the_names_the_guard_looks_for(self):
+        """an Actions secret does nothing until a step maps it into the environment"""
+        steps = load("deploy.yml")["jobs"]["build"]["steps"]
+        build = [s for s in steps if "build.py" in str(s.get("run", ""))]
+        self.assertEqual(len(build), 1)
+        self.assertEqual(build[0].get("env", {}).get("WTL_PRIVATE_NAMES"), "${{ secrets.WTL_PRIVATE_NAMES }}")
+
+    def test_the_names_reach_no_other_step(self):
+        text = (WF / "deploy.yml").read_text(encoding="utf-8")
+        self.assertEqual(text.count("secrets.WTL_PRIVATE_NAMES"), 1)
+
 
 @unittest.skipUnless(yaml, "PyYAML not installed")
 class Schedules(unittest.TestCase):

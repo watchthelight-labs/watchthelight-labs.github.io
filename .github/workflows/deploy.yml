@@ -30,6 +30,8 @@ jobs:
       - name: build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # optional repository secret: names that must not appear on any page (comma separated). The build warns per page, never prints them.
+          WTL_PRIVATE_NAMES: ${{ secrets.WTL_PRIVATE_NAMES }}
         run: python3 build.py
       - name: check links
         run: python3 tools/check_links.py
