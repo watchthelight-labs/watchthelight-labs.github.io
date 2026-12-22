@@ -36,7 +36,7 @@
    "Intel Xe (7D67)",
    "MediaTek MT7925"
   ],
-  "os": "macOS Tahoe 26.7.2",
+  "os": "macOS Tahoe 26.7.3 developer beta, since 2026-11-10",
   "works": [
    "NVIDIA graphics with Metal",
    "Intel graphics with Metal and Vulkan (XeGfx)",
@@ -46,7 +46,7 @@
    "Touchpad and keyboard",
    "Real CPU clocks and power"
   ],
-  "next": "XeGfx is still a test driver: the desktop composites on the Intel GPU at 165 Hz for hours at a time, but one kernel panic under heavy disk reads is open. Wi-Fi and Bluetooth come from one kext since 2026-11-10 (WTLWireless 0.14.0, tested on the macOS 26.7.3 developer beta, 25G416). NVIDIA graphics were last checked on macOS 26.7.2 (25G332)"
+  "next": "XeGfx is still a test driver: the desktop composites on the Intel GPU at 165 Hz for hours at a time, but one kernel panic under heavy disk reads is open. Wi-Fi and Bluetooth come from one kext since 2026-11-10. The latest WTLWireless release is {release:WTLWireless}. It was last tested on the macOS 26.7.3 developer beta, 25G416. NVIDIA graphics were last checked on macOS 26.7.2 (25G332)."
  },
  "groups": [
   {
@@ -113,7 +113,7 @@
   "WTLWifiMenu",
   "WTLMtkBluetooth"
  ],
- "macos": "26.7.2",
+ "macos": "26.7.3",
  "merged": [
   "mt7925-hackintosh-wifi-native",
   "mt7925-hackintosh-bluetooth",

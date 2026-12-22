@@ -78,6 +78,8 @@ class Pages:
         s, f = self.site, self.site["featured"]
         shown = [r for r in repos if not r["hidden"]]
         by = {r["name"]: r for r in shown}
+        # {release:Repo} in the status text is that repo's latest release, so the version can't go stale
+        nxt = re.sub(r"\{release:([\w.-]+)\}", lambda m: (by.get(m.group(1)) or {}).get("release") or "current", f["next"])
         groups = [dict(g) for g in s["groups"]]
         rest = sorted((r["name"] for r in shown if not any(r["name"] in g["repos"] for g in groups)), key=str.lower)
         if rest:
@@ -112,7 +114,7 @@ class Pages:
       </div>
       <div>
         <ul class="works">{''.join(f'<li>{esc(w)}</li>' for w in f['works'])}</ul>
-        <div class="next">{esc(f['next'])}</div>
+        <div class="next">{esc(nxt)}</div>
       </div>
     </section>
     {''.join(sections)}
