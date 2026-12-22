@@ -14,6 +14,7 @@ import urllib.parse
 
 ATTR = re.compile(r'(?<![\w-])(href|src)="([^"]*)"')   # not data-src and the like
 TAG = re.compile(r"<[a-zA-Z][^>]*>")                  # attributes count inside tags only, not in code samples
+OWN_ID = re.compile(r'(?<![\w-])(id|name)="user-content-(?!(?:main|stars|issuecomment-\d+)")')   # the page's own ids stay its own
 SIGNED = re.compile(r"^https://private-user-images\.githubusercontent\.com/\d+/\d+-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.\w+")
 
 
@@ -107,9 +108,8 @@ class Linker:
             kind = "blob" if "." in posixpath.basename(target) else "tree"
             return f'href="https://github.com/{self.org}/{repo}/{kind}/{branch}/{urllib.parse.quote(target)}" data-ext="1"'
 
-        html = TAG.sub(lambda t: ATTR.sub(one, t.group(0)), html)
-        # GitHub prefixes heading ids with "user-content-"; strip it so #anchors work on the site
-        html = html.replace('id="user-content-', 'id="').replace('name="user-content-', 'name="')
+        # GitHub prefixes ids with "user-content-"; strip it so #anchors work on the site
+        html = TAG.sub(lambda t: OWN_ID.sub(r'\1="', ATTR.sub(one, t.group(0))), html)
         # leaving the site: new tab, no opener, and a small arrow (merged into whatever the tag already has)
         return re.sub(r"<a\b[^>]*>", ext_tag, html)
 

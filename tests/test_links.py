@@ -38,6 +38,15 @@ class Rewrite(unittest.TestCase):
         s = '<img src="https://private-user-images.githubusercontent.com/1/no-uuid-here.png?jwt=x">'
         self.assertEqual(self.l.rewrite(s, "r"), s)
 
+    def test_anchors_lose_the_prefix_but_text_and_the_page_s_own_ids_stay(self):
+        out = self.l.rewrite('<h2>T</h2><a id="user-content-t" name="user-content-t" class="anchor" href="#t"></a>', "r")
+        self.assertIn('<a id="t" name="t" class="anchor" href="#t">', out)
+        sample = '<pre><code>id="user-content-t"</code></pre>'
+        self.assertEqual(self.l.rewrite(sample, "r"), sample)
+        for own in ("main", "stars", "issuecomment-12"):      # a comment must not take over an id of the page around it
+            s = f'<a id="user-content-{own}"></a>'
+            self.assertEqual(self.l.rewrite(s, "r"), s)
+
     def test_md_page_quotes(self):
         self.assertEqual(md_page("r", "docs/a b.md"), "/r/docs/a%20b/")
 
