@@ -1,7 +1,7 @@
 # <wtl> project: watchthelight-labs.github.io | file: tests/test_hostile.py | author: watchthelight </wtl>
 """Text from GitHub is text. The whole site is built twice against a made-up GitHub, once with harmless values and once with
-a hostile string in every field the pages show; every written page is parsed, and its elements and attributes must be
-the same in both."""
+a hostile string in every field of the fetched objects that the pages show (not in the bodies GitHub renders); every written
+page is parsed, and its elements and attributes must be the same in both."""
 import contextlib
 import copy
 import io
@@ -58,6 +58,7 @@ def built(value):
     dist = Path(tmp.name) / "dist"
     site = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
     site.update(hidden=["Shy", "watchthelight-labs.github.io"], renamed={}, merged=[])
+    site["featured"]["next"] = "Next: {release:Norm}"   # the latest release tag of a repo that the fake holds, on the home page
     (Path(tmp.name) / "site.json").write_text(json.dumps(site), encoding="utf-8")
     WARNINGS.clear()
     out = io.StringIO()

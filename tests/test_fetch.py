@@ -68,6 +68,13 @@ class Collect(unittest.TestCase):
         repos, _ = run(Fake(blobs("README.md", "docs/big.md"), contents={"docs/big.md": err}))
         self.assertEqual(repos[0]["stubbed"], ["docs/big.md"])
 
+    def test_the_too_large_answer_counts_under_any_status(self):
+        """GitHub has answered a file it will not render with other codes than 403; its own word for it is the sign"""
+        for code in (413, 422):
+            err = http_error(code, b'{"message":"too_large"}')
+            repos, _ = run(Fake(blobs("README.md", "docs/big.md"), contents={"docs/big.md": err}))
+            self.assertEqual(repos[0]["stubbed"], ["docs/big.md"], code)
+
     def test_any_other_error_on_a_file_fails_the_build(self):
         """only a file that is too large may become a stub; a server error that outlived its retries or a refused token must not
         publish a site with its documents replaced"""
