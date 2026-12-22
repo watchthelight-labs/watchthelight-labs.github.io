@@ -6,4 +6,5 @@ WARNINGS = []
 
 def warn(msg: str):
     WARNINGS.append(msg)
-    print(f"::warning::{msg}", flush=True)
+    line = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")   # a raw line break would end the command
+    print(f"::warning::{line}", flush=True)
