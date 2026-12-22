@@ -67,6 +67,23 @@ class Tiles(unittest.TestCase):
         self.assertRegex(out, r"github/v/release/o/R\?[^\"]*include_prereleases")
 
 
+class Docs(unittest.TestCase):
+    docs = [f"d{n:02d}.md" for n in range(23)] + ["README.md"]
+
+    def side(self, here):
+        return Pages(SITE, "b").side(repo(docs=self.docs), here)
+
+    def test_long_list_stays_closed_on_issue_and_release_pages(self):
+        for here in ("#issues", "#releases", "README.md"):
+            self.assertNotIn("side-docs\" open", self.side(here), here)
+
+    def test_long_list_opens_on_one_of_its_docs(self):
+        self.assertIn("side-docs\" open", self.side("d03.md"))
+
+    def test_short_list_is_open(self):
+        out = Pages(SITE, "b").side(repo(docs=["README.md", "a.md"]), "#issues")
+        self.assertIn("side-docs\" open", out)
+
 
 
 if __name__ == "__main__":

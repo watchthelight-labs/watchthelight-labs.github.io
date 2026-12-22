@@ -138,7 +138,8 @@ class Pages:
             f'<li><a href="{md_page(s, p)}"{CUR if p == here else ""}>{esc(p[:-3])}</a></li>' for p in docs)
         docs_html = ""
         if docs:
-            open_ = " open" if len(docs) <= 12 or (here and here != "README.md") else ""
+            # a long list stays closed unless the page is one of its docs ("#issues" and "#releases" are not)
+            open_ = " open" if len(docs) <= 12 or (here in docs and here != "README.md") else ""
             docs_html = f'<details class="side-docs"{open_}><summary>Docs ({len(docs)})</summary><ul>{doc_links}</ul></details>'
         clone = f"git clone https://github.com/{o}/{n}"
         open_issues = sum(1 for i in r["issues"] if i["state"] == "open")
