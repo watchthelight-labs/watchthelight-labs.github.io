@@ -16,11 +16,15 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from .warn import warn
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache"
 HTML = "application/vnd.github.html+json"
 JSON = "application/vnd.github+json"
 # folders whose markdown is data, not pages (the research repo's 1,000 log files)
+# a GITHUB_TOKEN in Actions may make 1,000 requests an hour; a full build is about 650 and grows with the repos
+CALL_WARN = 800
 SKIP_MD = re.compile(r"^(logs/|node_modules/|vendor/|third_party/|\.github/)", re.I)
 
 
@@ -74,6 +78,8 @@ class GitHub:
             out += data
             if len(data) < 100:
                 break
+            if page == limit:
+                warn(f"{path.split('?')[0]}: reached the limit of {limit * 100} items, there may be more")
         return out
 
 
@@ -87,7 +93,10 @@ def collect(org: str, skip, cache=False):
     """Every public, unarchived repo of the org except the names in skip."""
     gh = GitHub(cache)
     repos = []
-    for r in gh.pages(f"/orgs/{org}/repos?type=public&sort=full_name"):
+    org_repos = gh.pages(f"/orgs/{org}/repos?type=public&sort=full_name")
+    if not org_repos:
+        raise RuntimeError(f"GitHub returned no repos for {org}; not building an empty site")
+    for r in org_repos:
         name, branch = r["name"], r["default_branch"]
         if r["private"] or r["archived"] or name in skip:
             continue
@@ -95,15 +104,26 @@ def collect(org: str, skip, cache=False):
         issues = [i for i in gh.pages(f"/repos/{org}/{name}/issues?state=all", HTML, 5) if "pull_request" not in i]
         for i in issues:
             i["comment_list"] = gh.pages(f"/repos/{org}/{name}/issues/{i['number']}/comments", HTML, 3) if i["comments"] else []
-        tree = gh.get(f"/repos/{org}/{name}/git/trees/{branch}?recursive=1") or {"tree": []}
+        tree = gh.get(f"/repos/{org}/{name}/git/trees/{branch}?recursive=1")
+        if tree is None:
+            warn(f"{name}: no file tree from GitHub, its docs are missing")
+            tree = {"tree": []}
+        elif tree.get("truncated"):
+            warn(f"{name}: the file tree was truncated by GitHub, some docs are missing")
         md = sorted(t["path"] for t in tree["tree"] if t["type"] == "blob" and t["path"].lower().endswith(".md")
                     and not SKIP_MD.match(t["path"]))
         readme = article(gh.get(f"/repos/{org}/{name}/readme", HTML, raw=True) or "")
-        docs = {}
+        docs, stubbed = {}, []
         for p in md:
             if p.lower() == "readme.md":
                 continue
-            docs[p] = article(gh.get(f"/repos/{org}/{name}/contents/{urllib.parse.quote(p)}?ref={branch}", HTML, raw=True) or "")
+            try:
+                docs[p] = article(gh.get(f"/repos/{org}/{name}/contents/{urllib.parse.quote(p)}?ref={branch}", HTML, raw=True) or "")
+            except urllib.error.HTTPError as e:   # e.g. 403 for a file over 1 MB: this page only links to GitHub
+                warn(f"{name}/{p}: GitHub answered {e.code}; the page links to GitHub instead")
+                docs[p] = (f'<p>This file can\'t be shown here. <a class="ext" target="_blank" rel="noopener" '
+                           f'href="https://github.com/{org}/{name}/blob/{branch}/{urllib.parse.quote(p)}">Read it on GitHub</a>.</p>')
+                stubbed.append(p)
         repos.append({
             "name": name, "branch": branch, "url": r["html_url"], "description": r.get("description") or "",
             "language": r.get("language"), "license": (r.get("license") or {}).get("spdx_id"),
@@ -122,6 +142,8 @@ def collect(org: str, skip, cache=False):
                         "comments": [{"user": c["user"]["login"], "created": c["created_at"], "url": c["html_url"],
                                       "body_html": c.get("body_html") or ""} for c in i["comment_list"]]}
                        for i in issues],
-            "readme_html": readme, "docs": docs,
+            "readme_html": readme, "docs": docs, "stubbed": stubbed,
         })
+    if gh.calls > CALL_WARN:
+        warn(f"{gh.calls} GitHub API calls in one build; a token allows about 1,000 an hour")
     return repos, gh.calls

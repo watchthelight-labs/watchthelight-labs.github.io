@@ -94,7 +94,7 @@ def main():
         urls.append(f"/{s}/")
         for path, html_ in r["docs"].items():
             url = md_page(s, path)
-            write(url, pages.doc_page(r, path, linker.rewrite(html_, n, path)), seen, f"{n} {path}")
+            write(url, pages.doc_page(r, path, html_ if path in r["stubbed"] else linker.rewrite(html_, n, path)), seen, f"{n} {path}")
             urls.append(url)
         if r["releases"]:
             write(f"/{s}/releases/", pages.releases_page(r, linker), seen, f"{n} releases")
