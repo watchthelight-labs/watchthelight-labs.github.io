@@ -4,6 +4,7 @@ import unittest
 
 import datetime as dt
 
+from sitegen.links import Linker
 from sitegen.render import Pages, ago, downloads, size
 
 SITE = {"url": "https://example.test", "org": "o"}
@@ -117,6 +118,29 @@ class Sizes(unittest.TestCase):
         self.assertEqual(downloads(1), "1 download")
         self.assertEqual(downloads(9592), "9592 downloads")
         self.assertEqual(downloads(0), "0 downloads")
+
+
+class ThroughThePages(unittest.TestCase):
+    """the helpers above must be the ones the pages use"""
+    linker = Linker("o", {"R": {"slug": "R", "branch": "main", "docs": {"README.md"}, "issues": set()}})
+
+    def test_release_page_shows_size_and_one_download(self):
+        asset = {"name": "a.zip", "url": "https://example.test/a.zip", "size": 961, "downloads": 1}
+        rel = {"tag": "v1", "name": "v1", "published": "2026-01-01T00:00:00Z", "prerelease": False, "body_html": "<p>x</p>",
+               "assets": [asset]}
+        out = Pages(SITE, "b").releases_page(repo(releases=[rel]), self.linker)
+        self.assertIn("961 B · 1 download<", out)
+        self.assertNotIn("1 downloads", out)
+
+    def test_issue_page_has_one_h1_when_the_body_starts_with_one(self):
+        i = {"number": 1, "title": "T", "state": "open", "labels": [], "user": "u", "created": "2026-01-01T00:00:00Z",
+             "url": "https://github.com/o/R/issues/1", "body_html": "<h1>Big</h1><h2>Sub</h2>",
+             "comments": [{"user": "v", "created": "2026-01-01T00:00:00Z", "url": "https://github.com/o/R/issues/1#issuecomment-5",
+                           "body_html": "<h1>Again</h1>"}]}
+        out = Pages(SITE, "b").issue_page(repo(issues=[i]), i, self.linker)
+        self.assertEqual(out.count("<h1"), 1)
+        self.assertIn("<h2>Big</h2>", out)
+        self.assertIn("<h3>Sub</h3>", out)
 
 
 if __name__ == "__main__":
