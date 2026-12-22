@@ -107,6 +107,20 @@ class Collect(unittest.TestCase):
             with self.assertRaises(RuntimeError, msg=part):
                 run(fake)
 
+    def test_an_issue_or_comment_without_a_user_is_by_ghost(self):
+        """GitHub leaves the user out of imported items; that must not stop the build"""
+        t = "2026-01-01T00:00:00Z"
+        base = {"state": "open", "html_url": "https://github.com/o/a/issues/1", "created_at": t, "updated_at": t, "title": "t"}
+        issues = [dict(base, number=1, comments=1, user=None), dict(base, number=2, comments=0, user={"login": "real"})]
+        fake = Fake(blobs("README.md"))
+        orig = fake.get
+        fake.get = lambda gh, path, *a, **k: (issues if "/issues?" in path and "page=1" in path
+                                              else [{"user": None, "created_at": t, "html_url": "x#issuecomment-1"}] if path.endswith("/comments?per_page=100&page=1")
+                                              else orig(gh, path, *a, **k))
+        got = run(fake)[0][0]["issues"]
+        self.assertEqual([i["user"] for i in got], ["ghost", "real"])
+        self.assertEqual(got[0]["comments"][0]["user"], "ghost")
+
     def test_a_repo_without_a_readme_is_fine(self):
         fake = Fake(blobs("main.c"))
         orig = fake.get

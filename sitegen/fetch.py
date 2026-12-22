@@ -190,10 +190,10 @@ def collect(org: str, skip, cache=False):
                                       "downloads": a.get("download_count", 0)} for a in x.get("assets", [])]}
                          for x in rel_list],
             "issues": [{"number": i["number"], "title": i["title"], "state": i["state"], "url": i["html_url"],
-                        "user": i["user"]["login"], "created": i["created_at"], "updated": i["updated_at"],
+                        "user": (i.get("user") or {}).get("login", "ghost"), "created": i["created_at"], "updated": i["updated_at"],
                         "closed": i.get("closed_at"), "labels": [l["name"] for l in i.get("labels", [])],
                         "body_html": i.get("body_html") or "",
-                        "comments": [{"user": c["user"]["login"], "created": c["created_at"], "url": c["html_url"],
+                        "comments": [{"user": (c.get("user") or {}).get("login", "ghost"), "created": c["created_at"], "url": c["html_url"],
                                       "body_html": c.get("body_html") or ""} for c in i["comment_list"]]}
                        for i in issues],
             "readme_html": article(readme), "docs": docs, "stubbed": stubbed,
