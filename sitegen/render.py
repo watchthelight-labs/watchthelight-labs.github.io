@@ -93,7 +93,7 @@ class Pages:
   <div class="grid">{''.join(self.tile(r) for r in items)}</div>
 </section>""")
         head = esc(s["headline"]).replace(esc(s["headline_accent"]), f'<span>{esc(s["headline_accent"])}</span>', 1)
-        body = f"""  <main>
+        body = f"""  <main id="main" tabindex="-1">
     <section class="hero">
       <h1>{head}</h1>
       <p>{esc(s['intro'])}</p>
@@ -154,7 +154,7 @@ class Pages:
   <p class="side-desc">{esc(r['description'])}</p>
   <nav class="side-nav" aria-label="{esc(n)}">{''.join(sub)}</nav>
   <dl class="side-meta">{meta}</dl>
-  <div class="clone"><code>{esc(clone)}</code><button type="button" data-copy="{esc(clone)}">copy</button></div>
+  <div class="clone"><code>{esc(clone)}</code><button type="button" aria-live="polite" data-copy="{esc(clone)}">copy</button></div>
   {docs_html}
   <a class="ext gh" href="{r['url']}" target="_blank" rel="noopener">View on GitHub</a>
 </aside>"""
@@ -164,7 +164,7 @@ class Pages:
         return f'<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(items)}</nav>'
 
     def repo_layout(self, r, here, crumbs, content):
-        return f"""  <main class="repo">
+        return f"""  <main id="main" tabindex="-1" class="repo">
     {crumbs}
     <div class="repo-grid">
       {self.side(r, here)}
@@ -244,7 +244,7 @@ class Pages:
         paras = "".join(f"<p>{x}</p>" for x in a["paragraphs"])
         contact = "".join(f'<li><a class="ext" href="{esc(c["url"])}" target="_blank" rel="noopener">{esc(c["label"])}</a></li>'
                           for c in a["contact"])
-        body = f"""  <main class="page">
+        body = f"""  <main id="main" tabindex="-1" class="page">
     <article class="prose">
       <h1>About</h1>
       {paras}
@@ -256,6 +256,6 @@ class Pages:
         return self.shell("/about/", "About · watchthelight labs", a["description"], body, nav="ABOUT")
 
     def not_found(self):
-        body = """  <main class="page"><article class="prose"><h1>Page not found</h1>
+        body = """  <main id="main" tabindex="-1" class="page"><article class="prose"><h1>Page not found</h1>
     <p>That page doesn't exist, or a repository was renamed. Everything is listed on the <a href="/">home page</a>.</p></article></main>"""
         return self.shell("/404.html", "Not found · watchthelight labs", "Page not found", body)

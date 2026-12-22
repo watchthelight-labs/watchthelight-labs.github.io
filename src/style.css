@@ -7,7 +7,7 @@
   --text: #c8ccd0;
   --head: #e1e5e8;
   --dim: #8a8e96;
-  --mute: #5a5e66;
+  --mute: #80848c;
   --faint: #2a2d33;
   --line: #1c1e23;
   --sage: #6a9a6e;
@@ -27,6 +27,10 @@ body { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
 a { color: var(--sage-hi); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible { outline: 1px solid var(--sage-hi); outline-offset: 3px; }
+main:focus { outline: none; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 10; padding: 8px 12px; background: var(--panel); color: var(--sage-hi);
+  border: 1px solid var(--sage); }
+.skip:focus { left: 8px; }
 ::selection { background: var(--sage-deep); color: var(--head); }
 
 .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
@@ -182,7 +186,7 @@ a.ext:has(img)::after { content: none; }
 .prose h4, .prose h5, .prose h6 { font-size: 14px; }
 .prose .markdown-heading { position: relative; }
 .prose .markdown-heading .anchor { position: absolute; left: -20px; top: 2px; opacity: 0; color: var(--mute); }
-.prose .markdown-heading:hover .anchor { opacity: 1; }
+.prose .markdown-heading:hover .anchor, .prose .markdown-heading:focus-within .anchor, .prose .anchor:focus { opacity: 1; }
 .prose .anchor svg, .prose .octicon { fill: currentColor; }
 .prose p, .prose ul, .prose ol, .prose pre, .prose table, .prose blockquote, .prose details, .prose .markdown-alert,
 .prose .highlight { margin: 0 0 1em; }
