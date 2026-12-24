@@ -18,6 +18,16 @@ def esc(s):
     return html.escape(s or "", quote=True)
 
 
+def summary(name, body, fallback, limit=155):
+    """the description of a page: the first paragraph with some text in it, cut at a word"""
+    for m in re.finditer(r"<p\b[^>]*>(.*?)</p>", body, re.S):
+        text = " ".join(html.unescape(re.sub(r"<[^>]*>", "", m[1])).split())
+        if len(text) >= 40:
+            text = f"{name}: {text}"
+            return text if len(text) <= limit else text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:(") + "\u2026"
+    return fallback
+
+
 def when(iso):
     return iso[:10] if iso else ""
 
@@ -198,7 +208,7 @@ class Pages:
         body = self.repo_layout(r, path, self.crumbs(r, [esc(p) for p in parts]), html_)
         if "<h1" not in html_:   # a LICENSE or a SKILL file with only front matter: the page still needs its heading
             body = body.replace('<article class="prose">', f'<article class="prose"><h1>{esc("/".join(parts[-2:]))}</h1>', 1)
-        return self.shell(url, f"{'/'.join(parts[-2:])} · {r['name']}", f"{r['name']}: {path}", body,
+        return self.shell(url, f"{'/'.join(parts[-2:])} · {r['name']}", summary(r["name"], html_, f"{r['name']}: {path}"), body,
                           og=f"/{r['slug']}/og.png", nav=self.nav_for(r))
 
     def releases_page(self, r, linker):
@@ -215,7 +225,7 @@ class Pages:
   {f'<h3>Downloads</h3><ul class="assets">{assets}</ul>' if assets else ''}
 </section>""")
         body = self.repo_layout(r, "#releases", self.crumbs(r, ["Releases"]), "<h1>Releases</h1>" + "".join(out))
-        return self.shell(f"/{r['slug']}/releases/", f"Releases · {r['name']}", f"Every release of {r['name']}", body,
+        return self.shell(f"/{r['slug']}/releases/", f"Releases · {r['name']}", f"{len(out)} release{'s' * (len(out) != 1)} of {r['name']}, with notes and downloads", body,
                           og=f"/{r['slug']}/og.png", nav=self.nav_for(r))
 
     def issues_page(self, r):
@@ -231,7 +241,7 @@ class Pages:
                    + (f"<h2>Open ({len(open_)})</h2><ul class=\"issue-list\">{''.join(row(i) for i in open_)}</ul>" if open_ else "<p>No open issues.</p>")
                    + (f"<h2>Closed ({len(closed)})</h2><ul class=\"issue-list\">{''.join(row(i) for i in closed)}</ul>" if closed else ""))
         body = self.repo_layout(r, "#issues", self.crumbs(r, ["Issues"]), content)
-        return self.shell(f"/{r['slug']}/issues/", f"Issues · {r['name']}", f"Issues for {r['name']}", body,
+        return self.shell(f"/{r['slug']}/issues/", f"Issues · {r['name']}", f"{len(open_)} open and {len(closed)} closed issues of {r['name']}, with all comments", body,
                           og=f"/{r['slug']}/og.png", nav=self.nav_for(r))
 
     def issue_page(self, r, i, linker):

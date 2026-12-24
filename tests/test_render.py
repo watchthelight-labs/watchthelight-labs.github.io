@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from sitegen.links import Linker
-from sitegen.render import Pages, ago, downloads, size
+from sitegen.render import Pages, ago, downloads, size, summary
 
 SITE = {"url": "https://example.test", "org": "o"}
 
@@ -207,6 +207,26 @@ class Addresses(unittest.TestCase):
     def test_a_plain_address_is_unchanged(self):
         r = repo(url="https://github.com/o/R")
         self.assertIn('href="https://github.com/o/R" target="_blank"', Pages(SITE, "b").side(r, "README.md"))
+
+
+class Summary(unittest.TestCase):
+    def test_takes_the_first_paragraph_with_text_as_plain_text(self):
+        body = '<p align="center"><img src="x.png" alt="logo"></p><p>Short.</p><p>The driver <b>reads</b> a &lt;table&gt; &amp; checks\nevery row of it.</p>'
+        self.assertEqual(summary("R", body, "f"), "R: The driver reads a <table> & checks every row of it.")
+
+    def test_cuts_a_long_one_at_a_word(self):
+        got = summary("R", "<p>" + "several words here, " * 30 + "</p>", "f")
+        self.assertLessEqual(len(got), 155)
+        self.assertRegex(got, r"(several|words|here)\u2026$")
+
+    def test_a_page_without_text_keeps_its_file_name(self):
+        self.assertEqual(summary("R", "<pre>code</pre><p></p>", "R: LICENSE.md"), "R: LICENSE.md")
+
+    def test_the_page_escapes_it(self):
+        text = summary("R", '<p>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; and some more words to be long</p>', "f")
+        head = Pages(SITE, "b").shell("/x/", "t", text, "").split("<body>")[0]
+        self.assertNotIn("<script>alert(1)", head)
+        self.assertNotIn('content="R: ">', head)
 
 
 if __name__ == "__main__":
