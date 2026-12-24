@@ -185,7 +185,7 @@ a.ext:has(img)::after { content: none; }
 .prose h3 { font-size: 16px; }
 .prose h4, .prose h5, .prose h6 { font-size: 14px; }
 .prose .markdown-heading { position: relative; }
-.prose .markdown-heading .anchor { position: absolute; left: -24px; top: 2px; padding: 0 4px; opacity: 0; color: var(--mute); }
+.prose .markdown-heading .anchor { position: absolute; left: -24px; top: 1px; padding: 1px 4px; opacity: 0; color: var(--mute); }
 .prose .markdown-heading:hover .anchor, .prose .markdown-heading:focus-within .anchor, .prose .anchor:focus { opacity: 1; }
 .prose .anchor svg, .prose .octicon { fill: currentColor; }
 .prose p, .prose ul, .prose ol, .prose pre, .prose table, .prose blockquote, .prose details, .prose .markdown-alert,
