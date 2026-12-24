@@ -275,4 +275,6 @@ class Pages:
     def not_found(self):
         body = """  <main id="main" tabindex="-1" class="page"><article class="prose"><h1>Page not found</h1>
     <p>That page doesn't exist, or a repository was renamed. Everything is listed on the <a href="/">home page</a>.</p></article></main>"""
-        return self.shell("/404.html", "Not found · watchthelight labs", "Page not found", body)
+        page = self.shell("/404.html", "Not found · watchthelight labs", "Page not found", body)
+        # the file is also served as an ordinary page with status 200: keep it out of search results
+        return page.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"', 1)

@@ -79,6 +79,10 @@ class Landmarks(unittest.TestCase):
     def test_pages_have_a_skip_link_and_a_target(self):
         self.check(self.p.about())
         self.check(self.p.not_found())
+
+    def test_the_404_page_is_not_indexed(self):
+        self.assertIn('<meta name="robots" content="noindex">', self.p.not_found())
+        self.assertNotIn("noindex", self.p.about())
         self.check(self.p.repo_page(self.REPO, "<p>x</p>"))
 
     def test_copy_button_is_announced(self):
