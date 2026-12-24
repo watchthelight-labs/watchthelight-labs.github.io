@@ -68,14 +68,18 @@ def redirect_page(target: str) -> str:
 
 def stubs(site: dict, urls: list):
     """(old path, target URL) for the pages of every renamed repo. A repo listed in "merged" went into another repo
-    with its own issue numbers and file names, so only its root and its releases page mean the same thing there."""
+    with its own issue numbers, file names and releases, so only its root means the same thing there; its releases
+    stayed with the archived repo on GitHub (which also answers for the name it had before)."""
     merged = set(site.get("merged", []))
     for old, new in site.get("renamed", {}).items():
         for u in [u for u in urls if u.startswith(f"/{new}/")]:
             rest = u[len(new) + 2:]
             if old in merged and rest not in ("", "releases/"):
                 continue
-            yield f"/{old}/" + rest, site["url"] + u
+            target = site["url"] + u
+            if old in merged and rest:
+                target = f"https://github.com/{site['org']}/{old}/releases"
+            yield f"/{old}/" + rest, target
 
 
 def unknown_names(site: dict, live: set) -> list:

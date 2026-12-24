@@ -88,7 +88,7 @@ class Names(unittest.TestCase):
 
 
 class Stubs(unittest.TestCase):
-    SITE = {"url": "https://x.test", "renamed": {"old": "new", "gone": "new"}, "merged": ["gone"]}
+    SITE = {"url": "https://x.test", "org": "o", "renamed": {"old": "new", "gone": "new"}, "merged": ["gone"]}
     URLS = ["/", "/new/", "/new/releases/", "/new/issues/", "/new/issues/3/", "/new/docs/a/", "/other/"]
 
     def test_a_plain_rename_redirects_every_page(self):
@@ -99,7 +99,7 @@ class Stubs(unittest.TestCase):
     def test_a_merged_repo_redirects_only_root_and_releases(self):
         got = dict(build.stubs(self.SITE, self.URLS))
         self.assertEqual(got["/gone/"], "https://x.test/new/")
-        self.assertEqual(got["/gone/releases/"], "https://x.test/new/releases/")
+        self.assertEqual(got["/gone/releases/"], "https://github.com/o/gone/releases")   # not in the new repo
         self.assertFalse([k for k in got if k.startswith("/gone/") and k not in ("/gone/", "/gone/releases/")])
 
     def test_other_repos_get_no_stub(self):
