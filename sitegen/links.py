@@ -40,19 +40,25 @@ def md_page(repo: str, path: str) -> str:
 
 
 class Linker:
-    def __init__(self, org: str, repos: dict):
+    def __init__(self, org: str, repos: dict, renamed: dict = None):
         """repos: name -> {"slug" (URL folder), "branch", "docs": set of md paths, "issues": set of numbers,
-        "releases": True when the repo has a releases page}. A link becomes a site link only when that page is built."""
-        self.org, self.repos = org, repos
+        "releases": True when the repo has a releases page}. A link becomes a site link only when that page is built.
+        renamed: old name -> new name, only for repos that kept their issues and releases (not for merged ones)."""
+        self.org, self.repos, self.renamed = org, repos, renamed or {}
         self.gh = re.compile(rf"^https?://github\.com/{re.escape(org)}/([^/?#]+)(/[^?#]*)?(\?[^#]*)?(#.*)?$", re.I)
 
     def _ours(self, repo, rest, anchor):
         """A github.com/<org>/<repo>/... URL -> site path, or None if the site has no page for it."""
-        info = self.repos.get(repo)
+        info, old = self.repos.get(repo), False
+        if not info:
+            info, old = self.repos.get(self.renamed.get(repo)), True
         if not info:
             return None
         rest = (rest or "").rstrip("/")
         anchor = anchor or ""
+        # a heading anchor in an old text may be gone from today's page; comment anchors stay with their issue
+        if old and not rest.startswith("/issues/"):
+            anchor = ""
         s = info["slug"]
         if rest == "":
             return f"/{s}/{anchor}"

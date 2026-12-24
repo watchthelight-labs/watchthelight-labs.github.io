@@ -119,7 +119,8 @@ def main():
         warn(hide(w, [n for n in private if n]))   # an entry may be a name that was made private: the log is public
     linker = Linker(site["org"], {r["name"]: {"slug": r["slug"], "branch": r["branch"], "docs": set(r["docs"]),
                                               "issues": {i["number"] for i in r["issues"]},
-                                              "releases": bool(r["releases"])} for r in repos})
+                                              "releases": bool(r["releases"])} for r in repos},
+                    {old: new for old, new in site.get("renamed", {}).items() if old not in site.get("merged", [])})
     built = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pages = Pages(site, built)
 

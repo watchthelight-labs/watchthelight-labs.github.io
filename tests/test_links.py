@@ -84,6 +84,25 @@ class Rewrite(unittest.TestCase):
         self.assertEqual(md_page("r", "docs/a b.md"), "/r/docs/a%20b/")
 
 
+class OldNames(unittest.TestCase):
+    def setUp(self):
+        self.l = Linker("o", {"New": {"slug": "New", "branch": "main", "docs": {"README.md"}, "issues": {3}, "releases": True}},
+                        {"Old": "New"})
+
+    def link(self, url):
+        return self.l.rewrite(f'<a href="https://github.com/o/{url}">x</a>', "New")
+
+    def test_a_renamed_repo_s_links_stay_on_the_site(self):
+        self.assertIn('href="/New/"', self.link("Old"))
+        self.assertIn('href="/New/"', self.link("Old#readme"))
+        self.assertIn('href="/New/issues/3/#issuecomment-9"', self.link("Old/issues/3#issuecomment-9"))
+        self.assertIn('href="/New/releases/#v1"', self.link("Old/releases/tag/v1"))
+
+    def test_what_the_site_has_no_page_for_still_leaves(self):
+        for url in ("Old/commit/abc", "Old/issues/4", "Merged/issues/3"):
+            self.assertIn(f'href="https://github.com/o/{url}"', self.link(url))
+
+
 class Demote(unittest.TestCase):
     """the page has its own h1; a heading level 1 in an issue or comment goes down one level"""
     def test_h1_in_a_body_becomes_h2_and_the_rest_follows(self):
