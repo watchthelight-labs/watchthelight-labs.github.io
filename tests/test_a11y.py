@@ -41,6 +41,24 @@ class Focus(unittest.TestCase):
         self.assertRegex(CSS, r"\.skip:focus")
 
 
+class TargetSize(unittest.TestCase):
+    """WCAG 2.5.8: a link on its own line needs 24 px. Line height is 1.65 times the font size."""
+
+    def height(self, selector, font):
+        pads = [float(m.group(1)) for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", CSS) if sel.strip().split("\n")[-1].strip() == selector
+                for m in [re.search(r"(?<![\w-])padding:\s*(\d+)(?:px)?(?: 0)?;", body)] if m]
+        return font * 1.65 + 2 * (pads[-1] if pads else 0)
+
+    def test_small_links_are_at_least_24_px_high(self):
+        for selector, font in ((".mark", 14), (".nav a", 13), (".links a", 12), (".side-nav a", 12), (".side-docs summary", 12),
+                               (".side-docs a", 12), (".side .gh", 12), (".crumbs a", 12)):
+            if selector == ".mark":
+                body = re.search(r"\n\.mark \{([^}]*)\}", CSS).group(1)
+                self.assertGreaterEqual(font * 1.65 + 2 * int((re.search(r"padding: (\d+)px 0", body) or [0, 0])[1]), 24, selector)
+            else:
+                self.assertGreaterEqual(self.height(selector, font), 24, selector)
+
+
 class Landmarks(unittest.TestCase):
     SITE = {"url": "https://x.test", "org": "o", "about": {"description": "d", "paragraphs": ["p"], "contact": []}}
     REPO = {"name": "r", "slug": "r", "description": "d", "language": None, "license": None, "pushed": None, "release": None,

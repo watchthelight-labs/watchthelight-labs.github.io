@@ -41,11 +41,11 @@ main:focus { outline: none; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0;
   border-bottom: 1px solid var(--line); }
 .mark { display: flex; align-items: center; gap: 10px; color: var(--head); font-family: var(--display); font-weight: 700;
-  letter-spacing: 0.02em; }
+  letter-spacing: 0.02em; padding: 1px 0; margin: -1px 0; }
 .mark:hover { text-decoration: none; }
 .mark i { display: inline-block; width: 10px; height: 10px; background: var(--sage); box-shadow: 0 0 12px rgba(106,154,110,.55); }
 .nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
-.nav a { color: var(--dim); }
+.nav a { color: var(--dim); padding: 2px 0; margin: -2px 0; }
 .nav a:hover { color: var(--sage-hi); text-decoration: none; }
 
 /* hero */
@@ -99,7 +99,7 @@ main:focus { outline: none; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; min-height: 20px; }
 .badges img { height: 20px; display: block; }
 .links { display: flex; gap: 14px; font-size: 12px; position: relative; z-index: 1; }
-.links a { color: var(--dim); }
+.links a { color: var(--dim); padding: 3px 0; margin: -3px 0; }
 .links a:hover { color: var(--sage-hi); }
 
 /* closing blocks */
@@ -141,7 +141,7 @@ a.ext:has(img)::after { content: none; }
 .dim { color: var(--mute); }
 
 .crumbs { padding: 26px 0 0; color: var(--mute); font-size: 12px; overflow-wrap: anywhere; }
-.crumbs a { color: var(--dim); }
+.crumbs a { color: var(--dim); display: inline-block; padding: 3px 0; margin: -3px 0; }
 .repo-grid { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 34px; align-items: start; padding-top: 22px; }
 .page { padding-top: 40px; }
 .page .prose { max-width: 760px; }
@@ -165,13 +165,13 @@ a.ext:has(img)::after { content: none; }
 .clone button { border: 0; border-left: 1px solid var(--faint); background: var(--panel-2); color: var(--sage-hi);
   font: 11px var(--mono); padding: 0 10px; cursor: pointer; }
 .clone button:hover { background: var(--sage-wash); }
-.side-docs summary { cursor: pointer; color: var(--dim); list-style: none; }
+.side-docs summary { cursor: pointer; color: var(--dim); list-style: none; padding: 3px 0; margin: -3px 0; }
 .side-docs summary::before { content: "+ "; color: var(--sage); }
 .side-docs[open] summary::before { content: "- "; }
-.side-docs ul { list-style: none; margin-top: 8px; display: grid; gap: 4px; }
-.side-docs a { color: var(--dim); overflow-wrap: anywhere; }
+.side-docs ul { list-style: none; margin-top: 8px; display: grid; }
+.side-docs a { color: var(--dim); overflow-wrap: anywhere; display: inline-block; padding: 3px 0; }
 .side-docs a[aria-current="page"] { color: var(--sage-hi); }
-.side .gh { color: var(--dim); }
+.side .gh { color: var(--dim); padding: 3px 0; margin: -3px 0; }
 
 /* rendered markdown (GitHub's HTML, restyled) */
 .prose { min-width: 0; color: var(--text); font-size: 14px; line-height: 1.7; overflow-wrap: break-word; }
@@ -185,7 +185,7 @@ a.ext:has(img)::after { content: none; }
 .prose h3 { font-size: 16px; }
 .prose h4, .prose h5, .prose h6 { font-size: 14px; }
 .prose .markdown-heading { position: relative; }
-.prose .markdown-heading .anchor { position: absolute; left: -20px; top: 2px; opacity: 0; color: var(--mute); }
+.prose .markdown-heading .anchor { position: absolute; left: -24px; top: 2px; padding: 0 4px; opacity: 0; color: var(--mute); }
 .prose .markdown-heading:hover .anchor, .prose .markdown-heading:focus-within .anchor, .prose .anchor:focus { opacity: 1; }
 .prose .anchor svg, .prose .octicon { fill: currentColor; }
 .prose p, .prose ul, .prose ol, .prose pre, .prose table, .prose blockquote, .prose details, .prose .markdown-alert,
@@ -249,8 +249,8 @@ a.ext:has(img)::after { content: none; }
   .repo-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .side { position: static; max-height: none; gap: 10px; padding: 14px; }
   .side-desc { display: none; }
-  .side-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; border: 0; }
-  .side-nav a { border: 0; padding: 0; }
+  .side-nav { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; }
+  .side-nav a { border: 0; padding: 3px 0; margin: -3px 0; }
   .side-meta { display: flex; flex-wrap: wrap; gap: 2px 6px; }
   .side-meta dd { margin-right: 10px; }
   .prose .markdown-heading .anchor { display: none; }
