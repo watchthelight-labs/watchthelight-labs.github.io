@@ -13,7 +13,7 @@
   "description": "Who builds watchthelight labs and how to reach them.",
   "paragraphs": [
    "I'm Bash, watchthelight on GitHub and Discord. I started this because I wanted macOS as the everyday system on my Lenovo Legion 5 15IAX10.",
-   "Most of that laptop has no macOS support, so I write the missing parts. NvGfx and XeGfx drive the two GPUs, the mt7925 projects cover Wi-Fi and Bluetooth, and the Legion kexts handle power, input and audio. Several build on other people's work, and each repo credits them.",
+   "Most of that laptop has no macOS support, so I write the missing parts. NvGfx and XeGfx drive the two GPUs, WTLWireless covers Wi-Fi and Bluetooth, and the Legion kexts handle power, input and audio. Several build on other people's work, and each repo credits them.",
    "Other machines run some of these now too. The Wi-Fi and Bluetooth drivers work on an HP OMEN 16, another Legion and an ASUS B860 desktop, and the Bluetooth loader on an ASRock X870 and a Dell Latitude 5421. XeGfx runs on a second Core Ultra 9 275HX laptop and, with some tweaks of the tester's own, on a Meteor Lake 155H. LegionI2CArrowLake drives the touchpad on another Arrow Lake laptop. If you try one on your hardware, the logs you send help the next person."
   ],
   "contact": [
