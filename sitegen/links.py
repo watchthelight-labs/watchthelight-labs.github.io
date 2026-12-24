@@ -77,6 +77,8 @@ class Linker:
         if m and info.get("releases"):
             # the tag is text from somebody's link: decoded and quoted again, so that no quote or bracket in it is live
             tag = urllib.parse.unquote(unescape(m.group(1) or ""))
+            if old and not re.fullmatch(r"[\w.+-]+", tag, re.A):   # GitHub takes a bracket after a bare address into the link
+                tag = ""
             return f"/{s}/releases/" + (f"#{urllib.parse.quote(tag, safe='')}" if tag else "")
         return None
 

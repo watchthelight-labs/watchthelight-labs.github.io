@@ -97,6 +97,7 @@ class OldNames(unittest.TestCase):
         self.assertIn('href="/New/"', self.link("Old#readme"))
         self.assertIn('href="/New/issues/3/#issuecomment-9"', self.link("Old/issues/3#issuecomment-9"))
         self.assertIn('href="/New/releases/#v1"', self.link("Old/releases/tag/v1"))
+        self.assertIn('href="/New/releases/"', self.link("Old/releases/tag/0.12.1%EF%BC%89"))   # a full-width bracket after the address
 
     def test_what_the_site_has_no_page_for_still_leaves(self):
         for url in ("Old/commit/abc", "Old/issues/4", "Merged/issues/3"):
