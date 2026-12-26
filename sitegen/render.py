@@ -124,12 +124,11 @@ class Pages:
       <div class="stats" role="list">
         <div role="listitem"><b>{len(shown)}</b><small>repositories</small></div>
         <div role="listitem"><b>{sum(1 for r in shown if r['release'])}</b><small>with releases</small></div>
-        <div role="listitem"><b>{esc(s.get('macos', '26.7.2'))}</b><small>macOS Tahoe</small></div>
       </div>
     </section>
     <section class="legion" aria-labelledby="legion-title">
       <div>
-        <div class="eyebrow">the machine</div>
+        <div class="eyebrow">biggest project</div>
         <h2 id="legion-title">{esc(f['name'])}</h2>
         <div class="machine">{esc(f['machine'])}</div>
         <div class="chips">{''.join(f'<span class="chip">{esc(x)}</span>' for x in f['specs'])}<span class="chip os">{esc(f['os'])}</span></div>
