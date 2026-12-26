@@ -145,8 +145,8 @@ class WholeBuild(unittest.TestCase):
 
     def test_a_name_in_site_json_that_is_not_live_is_named_and_the_build_goes_on(self):
         named = [w for w in self.warnings if w.startswith("site.json")]
-        self.assertIn('site.json groups "Graphics": WTLIntelGfx is not a public repo', named)
-        self.assertEqual(len([w for w in named if w.startswith('site.json groups "Graphics": ***')]), 1)   # WTLNvidiaGfx is on the private list
+        self.assertIn('site.json groups "macOS graphics": WTLIntelGfx is not a public repo', named)
+        self.assertEqual(len([w for w in named if w.startswith('site.json groups "macOS graphics": ***')]), 1)   # WTLNvidiaGfx is on the private list
         self.assertTrue((self.dist / "index.html").exists())
 
     def test_a_private_name_in_site_json_is_not_printed_by_the_warning_about_it(self):

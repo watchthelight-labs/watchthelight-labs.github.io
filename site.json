@@ -3,18 +3,18 @@
  "title": "watchthelight labs",
  "url": "https://labs.watchthelight.org",
  "site_repo": "watchthelight-labs.github.io",
- "description": "macOS drivers and tools for a Lenovo Legion 5: RTX 5070 graphics, Intel Xe, MediaTek MT7925 Wi-Fi and Bluetooth.",
- "headline": "macOS drivers for a laptop Apple never supported.",
- "headline_accent": "Apple never supported.",
- "intro": "I'm getting a Lenovo Legion 5 15IAX10 to run macOS every day through OpenCore. Its Arrow Lake CPU, RTX 5070 Laptop GPU, Intel Xe iGPU and MediaTek MT7925 Wi-Fi 7 card have no macOS drivers, so these repos are the drivers and tools I wrote for them. The boot logs behind each one are public too.",
- "research_blurb": "Boot logs from the Legion and from people who run these drivers, redacted and sorted by machine. It also keeps a daily record of what related projects changed.",
- "agents_blurb": "The Claude Code skills, hooks and memory server I write this code with, and how they're set up. There's an installer if you want them on your own machine.",
+ "description": "Drivers, system tools and the research behind them. The biggest project so far is macOS on a Lenovo Legion 5.",
+ "headline": "Making computers do things they weren't meant to.",
+ "headline_accent": "they weren't meant to.",
+ "intro": "I write drivers, boot tools and other software that sits close to the hardware. The biggest project so far is getting macOS to run every day on a Lenovo Legion laptop Apple never supported. Its boot logs are public too.",
+ "research_blurb": "Boot logs from Project Legion and from people who run its drivers, redacted and sorted by machine. It also keeps a daily record of what related projects changed.",
+ "agents_blurb": "The Claude Code skills, hooks and memory server I work with, and how they're set up. There's an installer if you want them on your own machine.",
  "about": {
   "description": "Who builds watchthelight labs and how to reach them.",
   "paragraphs": [
-   "I'm Bash, watchthelight on GitHub and Discord. I started this because I wanted macOS as the everyday system on my Lenovo Legion 5 15IAX10.",
-   "Most of that laptop has no macOS support, so I write the missing parts. NvGfx and XeGfx drive the two GPUs, WTLWireless covers Wi-Fi and Bluetooth, and the Legion kexts handle power, input and audio. Several build on other people's work, and each repo credits them.",
-   "Other machines run some of these now too. The Wi-Fi and Bluetooth drivers work on an HP OMEN 16, another Legion and an ASUS B860 desktop, and the Bluetooth loader on an ASRock X870 and a Dell Latitude 5421. XeGfx runs on a second Core Ultra 9 275HX laptop and, with some tweaks of the tester's own, on a Meteor Lake 155H. LegionI2CArrowLake drives the touchpad on another Arrow Lake laptop. If you try one on your hardware, the logs you send help the next person."
+   "I'm Bash, watchthelight on GitHub and Discord. This is where I publish the software I write close to the hardware: drivers, boot tools, and the setup I build them with.",
+   "The first big project is Project Legion. I wanted macOS as the everyday system on my Lenovo Legion 5 15IAX10, and most of that laptop has no macOS support, so I write the missing parts. NvGfx and XeGfx drive the two GPUs, WTLWireless covers Wi-Fi and Bluetooth, and the Legion kexts handle power, input and audio. Several build on other people's work, and each repo credits them.",
+   "Other machines run some of those drivers now too. The Wi-Fi and Bluetooth drivers work on an HP OMEN 16, another Legion and an ASUS B860 desktop, and the Bluetooth loader on an ASRock X870 and a Dell Latitude 5421. XeGfx runs on a second Core Ultra 9 275HX laptop and, with some tweaks of the tester's own, on a Meteor Lake 155H. LegionI2CArrowLake drives the touchpad on another Arrow Lake laptop. If you try one on your hardware, the logs you send help the next person."
   ],
   "contact": [
    {
@@ -50,7 +50,7 @@
  },
  "groups": [
   {
-   "title": "Graphics",
+   "title": "macOS graphics",
    "repos": [
     "WTLNvidiaGfx",
     "WTLIntelGfx",
@@ -58,21 +58,21 @@
    ]
   },
   {
-   "title": "Wi-Fi & Bluetooth",
+   "title": "macOS Wi-Fi & Bluetooth",
    "repos": [
     "WTLWireless",
     "WTLLegionBtFix"
    ]
   },
   {
-   "title": "Platform & power",
+   "title": "macOS platform & power",
    "repos": [
     "WTLLegionCpuPower",
     "WTLLegionCbmrFix"
    ]
   },
   {
-   "title": "Input & audio",
+   "title": "macOS input & audio",
    "repos": [
     "WTLI2CArrowLake",
     "WTLLegionITEKbdFix",
@@ -81,13 +81,13 @@
    ]
   },
   {
-   "title": "Boot & EFI",
+   "title": "macOS boot & EFI",
    "repos": [
     "WTLLegionOpenCore"
    ]
   },
   {
-   "title": "Testing tools",
+   "title": "macOS testing tools",
    "repos": [
     "WTLGpuGuard",
     "WTLWifiGuard",
